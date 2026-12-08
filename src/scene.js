@@ -262,9 +262,225 @@ export function createRoom(container, books, onReady, onFailure) {
     }
     return group;
   }
+  // Poinsettia in a collared terracotta pot (for the desk).
+  const poinsettiaPotMat = mat('#c85c32', { roughness: .78, bumpMap: grain, bumpScale: .004 });
+  const poinsettiaSoilMat = mat('#2a1d17', { bumpMap: grain, bumpScale: .025 });
+  const poinsettiaStemMat = mat('#336124');
+  const poinsettiaYellowMat = mat('#ebc81e', { roughness: .45 });
+  function poinsettiaLeafTexture(baseColor, midribColor, veinColor) {
+    return canvasTexture(128, 256, (ctx, w, h) => {
+      const grad = ctx.createLinearGradient(0, 0, w, 0);
+      grad.addColorStop(0, veinColor);
+      grad.addColorStop(.48, baseColor);
+      grad.addColorStop(.52, baseColor);
+      grad.addColorStop(1, veinColor);
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, w, h);
+      ctx.strokeStyle = midribColor;
+      ctx.lineWidth = 2.5;
+      for (let y = 26; y < h - 14; y += 28) {
+        ctx.beginPath();
+        ctx.moveTo(w / 2, y);
+        ctx.quadraticCurveTo(w * .24, y - 10, 4, y - 24);
+        ctx.moveTo(w / 2, y);
+        ctx.quadraticCurveTo(w * .76, y - 10, w - 4, y - 24);
+        ctx.stroke();
+      }
+      ctx.fillStyle = midribColor;
+      ctx.fillRect(w / 2 - 2, 0, 4, h);
+    });
+  }
+  const poinsettiaGreenMat = mat('#ffffff', {
+    map: poinsettiaLeafTexture('#267a2f', '#174f1e', '#1e6325'),
+    roughness: .5,
+    side: THREE.DoubleSide,
+  });
+  const poinsettiaRedMat = mat('#ffffff', {
+    map: poinsettiaLeafTexture('#e61c24', '#8c0a11', '#b5121a'),
+    roughness: .44,
+    side: THREE.DoubleSide,
+  });
+  const poinsettiaLeafGeo = new THREE.PlaneGeometry(2, 2, 10, 14);
+  const pLeafPos = poinsettiaLeafGeo.attributes.position;
+  for (let i = 0; i < pLeafPos.count; i++) {
+    const lx = pLeafPos.getX(i), ly = pLeafPos.getY(i);
+    const t = (ly + 1) / 2;
+    const taper = Math.pow(Math.sin(t * Math.PI), .72) * (1 - .22 * t);
+    const fold = .14 * Math.abs(lx) * taper - .16 * t * t + .06 * Math.sin(t * Math.PI);
+    pLeafPos.setXYZ(i, lx * taper, ly + 1, fold);
+  }
+  poinsettiaLeafGeo.computeVertexNormals();
+  function addPoinsettiaLeaf(x, y, z, width, length, rx, ry, rz, material, parent) {
+    const mesh = new THREE.Mesh(poinsettiaLeafGeo, material);
+    mesh.position.set(x, y, z);
+    mesh.scale.set(width, length, width);
+    mesh.rotation.order = 'YXZ';
+    mesh.rotation.set(rx, ry, rz);
+    mesh.castShadow = true;
+    mesh.receiveShadow = true;
+    parent.add(mesh);
+    return mesh;
+  }
+  function poinsettiaPot(x, y, z, scale = 1) {
+    const group = new THREE.Group();
+    group.position.set(x, y, z);
+    group.scale.setScalar(scale);
+    group.rotation.y = .42;
+    room.add(group);
+    contactShadow(0, .003, 0, .72, .72, .4, group);
+    turned([
+      [0, 0], [.175, 0], [.185, .01], [.185, .025], [.172, .032],
+      [.172, .038], [.215, .31], [.238, .318], [.245, .335],
+      [.245, .382], [.236, .392], [.215, .392], [.205, .375],
+      [.20, .34], [.165, .06], [0, .06],
+    ], poinsettiaPotMat, 0, 0, 0, group);
+    cylinder(.202, .202, .014, poinsettiaSoilMat, 0, .345, 0, group);
+    const clusters = [
+      { cx: 0, cy: .66, cz: -.05, s: 1.0, tiltX: .15, tiltZ: 0 },
+      { cx: -.14, cy: .54, cz: .10, s: .92, tiltX: .38, tiltZ: .22 },
+      { cx: .15, cy: .53, cz: .09, s: .90, tiltX: .36, tiltZ: -.24 },
+    ];
+    for (const c of clusters) {
+      tube([[0, .34, 0], [c.cx * .5, .44, c.cz * .5], [c.cx, c.cy, c.cz]], .011, poinsettiaStemMat, group);
+    }
+    // Lower tier of green pointed leaves framing the rim.
+    for (let i = 0; i < 12; i++) {
+      const a = (i / 12) * Math.PI * 2 + .2;
+      const r = .04 + (i % 2) * .04;
+      const ly = .39 + (i % 3) * .05;
+      addPoinsettiaLeaf(
+        Math.cos(a) * r, ly, Math.sin(a) * r,
+        .075, .14 + (i % 2) * .025,
+        1.05 + (i % 2) * .2, a, 0,
+        poinsettiaGreenMat, group,
+      );
+    }
+    // Three crimson bract rosettes with yellow cyathia centers.
+    for (const c of clusters) {
+      const rosette = new THREE.Group();
+      rosette.position.set(c.cx, c.cy, c.cz);
+      rosette.rotation.set(c.tiltX, 0, c.tiltZ);
+      rosette.scale.setScalar(c.s);
+      group.add(rosette);
+      for (let i = 0; i < 6; i++) {
+        const a = (i / 6) * Math.PI * 2 + .25;
+        addPoinsettiaLeaf(0, 0, 0, .072, .135, 1.18 + (i % 2) * .12, a, 0, poinsettiaRedMat, rosette);
+      }
+      for (let i = 0; i < 4; i++) {
+        const a = (i / 4) * Math.PI * 2 + .65;
+        addPoinsettiaLeaf(0, .012, 0, .052, .095, .92, a, 0, poinsettiaRedMat, rosette);
+      }
+      for (let i = 0; i < 6; i++) {
+        const a = (i / 5) * Math.PI * 2;
+        const r = i === 0 ? 0 : .018;
+        sphere(.012, poinsettiaYellowMat, Math.cos(a) * r, .022 + (i === 0 ? .005 : 0), Math.sin(a) * r, rosette);
+      }
+    }
+    return group;
+  }
+  // Owl succulent planters for the window shelf.
+  const owlBellyTexture = canvasTexture(256, 256, (ctx, w, h) => {
+    ctx.fillStyle = '#d4954a';
+    ctx.fillRect(0, 0, w, h);
+    ctx.strokeStyle = '#9c5e23';
+    ctx.lineWidth = 3;
+    for (let row = 0; row < 10; row++) {
+      const y = row * 28;
+      const offset = (row % 2) * 16;
+      for (let x = -16; x < w + 32; x += 32) {
+        ctx.fillStyle = (row + Math.floor(x / 32)) % 2 ? '#df9f54' : '#c9883e';
+        ctx.beginPath();
+        ctx.arc(x + offset, y, 17, 0, Math.PI);
+        ctx.fill();
+        ctx.stroke();
+      }
+    }
+  });
+  const owlBellyMat = mat('#ffffff', { map: owlBellyTexture, bumpMap: owlBellyTexture, bumpScale: .012, roughness: .72 });
+  const owlWingMat = mat('#7c4a26', { bumpMap: grain, bumpScale: .012, roughness: .75 });
+  const owlLogMat = mat('#5a3b24', { bumpMap: grain, bumpScale: .02, roughness: .85 });
+  const owlEyeWhiteMat = mat('#f5f3ee', { roughness: .32 });
+  const owlPupilMat = mat('#16181a', { roughness: .2 });
+  const owlCatchlightMat = new THREE.MeshBasicMaterial({ color: '#ffffff' });
+  const owlBeakMat = mat('#e08a24', { roughness: .48 });
+  const owlClawMat = mat('#1e1d1c', { roughness: .45 });
+  const succulentMats = ['#6fa35d', '#86b368', '#5e8e4f'].map(c => mat(c, { roughness: .52 }));
+  const succulentPetalGeo = new THREE.SphereGeometry(1, 12, 10);
+  succulentPetalGeo.scale(.48, 1.0, .22);
+  succulentPetalGeo.translate(0, .85, 0);
+  const beakGeo = new THREE.ConeGeometry(.026, .055, 16);
+  function addSucculentRosette(cx, cy, cz, rScale, parent) {
+    const rosette = new THREE.Group();
+    rosette.position.set(cx, cy, cz);
+    rosette.scale.setScalar(rScale);
+    parent.add(rosette);
+    const rings = [
+      { count: 8, tilt: 1.02, size: .058, y: 0, offset: 0 },
+      { count: 6, tilt: .68, size: .046, y: .012, offset: .3 },
+      { count: 4, tilt: .32, size: .034, y: .022, offset: .6 },
+    ];
+    for (const ring of rings) {
+      for (let i = 0; i < ring.count; i++) {
+        const a = (i / ring.count) * Math.PI * 2 + ring.offset;
+        const petal = new THREE.Mesh(succulentPetalGeo, succulentMats[(i + ring.count) % succulentMats.length]);
+        petal.scale.setScalar(ring.size);
+        petal.rotation.order = 'YXZ';
+        petal.rotation.set(ring.tilt, a, 0);
+        petal.position.set(0, ring.y, 0);
+        petal.castShadow = true;
+        petal.receiveShadow = true;
+        rosette.add(petal);
+      }
+    }
+  }
+  function owlPlanter(x, y, z, scale = 1, onLog = false) {
+    const group = new THREE.Group();
+    group.position.set(x, y, z);
+    group.scale.setScalar(scale);
+    group.rotation.y = .18;
+    room.add(group);
+    contactShadow(0, .003, 0, .62, .56, .38, group);
+    const yOff = onLog ? .085 : .025;
+    if (onLog) {
+      const log = cylinder(.062, .066, .44, owlLogMat, 0, .062, .02, group);
+      log.rotation.z = Math.PI / 2;
+    }
+    turned([
+      [0, 0], [.13, 0], [.185, .055], [.21, .16],
+      [.198, .27], [.172, .35], [.148, .35], [.138, .28], [0, .28],
+    ], owlBellyMat, 0, yOff, 0, group);
+    cylinder(.145, .145, .014, poinsettiaSoilMat, 0, yOff + .29, 0, group);
+    for (const side of [-1, 1]) {
+      const wing = sphere(.125, owlWingMat, side * .182, yOff + .17, -.01, group);
+      wing.scale.set(.42, 1.12, .75);
+      wing.rotation.z = side * .14;
+      const tuft = box(.09, .055, .045, owlWingMat, side * .115, yOff + .335, .11, group, .016);
+      tuft.rotation.z = side * -.42;
+      const eye = sphere(.066, owlEyeWhiteMat, side * .074, yOff + .265, .172, group);
+      eye.scale.set(1, 1, .45);
+      const pupil = sphere(.03, owlPupilMat, side * .071, yOff + .265, .196, group);
+      pupil.scale.set(1, 1, .5);
+      sphere(.009, owlCatchlightMat, side * .063, yOff + .277, .212, group);
+      const footZ = onLog ? .125 : .165;
+      const footY = onLog ? .122 : .018;
+      for (let t = -1; t <= 1; t++) {
+        const toe = sphere(.02, owlBeakMat, side * .082 + t * .022, footY, footZ, group);
+        toe.scale.set(.85, .8, 1.25);
+        sphere(.009, owlClawMat, side * .082 + t * .022, footY - .004, footZ + .022, group);
+      }
+    }
+    const beak = new THREE.Mesh(beakGeo, owlBeakMat);
+    beak.position.set(0, yOff + .232, .205);
+    beak.rotation.x = Math.PI;
+    beak.castShadow = true;
+    group.add(beak);
+    addSucculentRosette(-.045, yOff + .31, .02, 1.0, group);
+    addSucculentRosette(.055, yOff + .315, -.01, .9, group);
+    return group;
+  }
   box(2.8, .12, .52, wood, -1.95, 4.98, -1.68);
-  plant(-2.8, 5.05, -1.64, .68, true);
-  plant(-1.1, 5.05, -1.64, .75, true);
+  owlPlanter(-2.8, 5.04, -1.64, .82, false);
+  owlPlanter(-1.1, 5.04, -1.64, .85, true);
   // Shelving: light framing, warm wood boards, two full rows of readable books.
   const shelfX = 1.72;
   for (const x of [.03, 3.4]) {
@@ -277,66 +493,277 @@ export function createRoom(container, books, onReady, onFailure) {
     box(1.58, 1, .04, mat('#69705b'), x, .82, -.42, room, .015);
     box(.3, .035, .07, brass, x, 1.14, -.365, room, .014);
   }
-  // Folio labels printed on textured book spines.
+  // Hardcover & notebook volumes with articulated hinges and fanned parchment leaves.
   const bookObjects = [];
+  const spineStyleById = {
+    about: {
+      fontFamily: "'DM Serif Display', Georgia, serif", fontWeight: 400, textColor: '#f6ead2',
+      ruleColor: 'rgba(242, 217, 162, 0.78)', decoration: 'doubleRule', baseFontSize: 118, strokeWidth: 1.5,
+    },
+    frontend: {
+      fontFamily: "'DM Sans', Arial, sans-serif", fontWeight: 700, textColor: '#f5ebd6',
+      ruleColor: 'rgba(242, 232, 210, 0.72)', decoration: 'doubleRule', baseFontSize: 96,
+    },
+    backend: {
+      fontFamily: "'DM Serif Display', Georgia, serif", fontWeight: 400, textColor: '#2e241b',
+      ruleColor: 'rgba(53, 42, 32, 0.65)', decoration: 'flower', baseFontSize: 108, strokeWidth: 1.2,
+    },
+    projects: {
+      fontFamily: "'DM Sans', Arial, sans-serif", fontWeight: 700, textColor: '#f3e5c8',
+      ruleColor: 'rgba(232, 203, 146, 0.75)', decoration: 'doubleRule', baseFontSize: 102,
+    },
+    github: {
+      fontFamily: "'DM Sans', Arial, sans-serif", fontWeight: 700, textColor: '#f2f4f8',
+      ruleColor: 'rgba(238, 241, 245, 0.65)', decoration: 'gitBranch', baseFontSize: 108,
+    },
+    leetcode: {
+      fontFamily: "'DM Serif Display', Georgia, serif", fontWeight: 400, textColor: '#5c4b2a',
+      ruleColor: 'rgba(138, 118, 72, 0.85)', decoration: 'band', baseFontSize: 102, strokeWidth: 1.2, coverPatch: '#7d6b41',
+    },
+    experience: {
+      fontFamily: "'DM Serif Display', Georgia, serif", fontWeight: 400, textColor: '#f5ebd4',
+      ruleColor: 'rgba(242, 232, 208, 0.72)', decoration: 'doubleRule', baseFontSize: 108, strokeWidth: 1.4,
+    },
+    education: {
+      fontFamily: "'DM Serif Display', Georgia, serif", fontWeight: 400, textColor: '#f6ebd4',
+      ruleColor: 'rgba(235, 206, 146, 0.78)', decoration: 'verticalAccent', baseFontSize: 114, strokeWidth: 1.4,
+    },
+    tools: {
+      fontFamily: "'DM Sans', Arial, sans-serif", fontWeight: 700, textColor: '#eff4f1',
+      ruleColor: 'rgba(236, 241, 238, 0.7)', decoration: 'doubleRule', baseFontSize: 104,
+    },
+    notes: {
+      fontFamily: "'DM Sans', Arial, sans-serif", fontWeight: 700, textColor: '#4e3724',
+      ruleColor: 'rgba(104, 71, 47, 0.75)', decoration: 'moleskine', baseFontSize: 102,
+    },
+    resume: {
+      fontFamily: "'DM Serif Display', Georgia, serif", fontWeight: 400, textColor: '#f2f4f7',
+      ruleColor: 'rgba(238, 240, 243, 0.65)', decoration: 'singleRule', baseFontSize: 104, strokeWidth: 1.3,
+    },
+    contact: {
+      fontFamily: "'DM Serif Display', Georgia, serif", fontWeight: 400, textColor: '#26201c',
+      ruleColor: 'rgba(45, 38, 34, 0.25)', decoration: 'clean', baseFontSize: 106, strokeWidth: 1.3, tiltZ: .165,
+    },
+  };
   const pageTexture = canvasTexture(256, 1024, (ctx, w, h) => {
-    ctx.fillStyle = '#e7dcc2'; ctx.fillRect(0, 0, w, h);
+    ctx.fillStyle = '#f3e7c9'; ctx.fillRect(0, 0, w, h);
     for (let y = 0; y < h; y += 3 + Math.floor(random() * 4)) {
-      ctx.fillStyle = `rgba(100,79,48,${.1 + random() * .16})`;
+      ctx.fillStyle = `rgba(116,86,48,${.12 + random() * .16})`;
       ctx.fillRect(0, y, w, 1);
     }
   });
-  const pageEdges = mat('#fff7e4', { map: pageTexture, roughness: .95 });
-  const paper = mat('#e7dcc2', { roughness: .95 });
+  const pageEdges = mat('#fbf3df', { map: pageTexture, roughness: .92 });
+  const paper = mat('#f2e4c4', { roughness: .94 });
+  const innerPageTexture = canvasTexture(512, 768, (ctx, w, h) => {
+    const grad = ctx.createLinearGradient(0, 0, w, 0);
+    grad.addColorStop(0, '#dfd0ae'); grad.addColorStop(.12, '#fbf3df'); grad.addColorStop(.92, '#faf0d6'); grad.addColorStop(1, '#e6d6b4');
+    ctx.fillStyle = grad; ctx.fillRect(0, 0, w, h);
+    // Subtle spine binding notches and corner flourishes matching the open-book spread.
+    ctx.strokeStyle = '#734a28'; ctx.lineWidth = 3;
+    for (let y = 52; y < h - 42; y += 44) {
+      ctx.beginPath(); ctx.arc(10, y, 8, -Math.PI / 2, Math.PI / 2); ctx.stroke();
+    }
+    ctx.strokeStyle = 'rgba(138,108,74,0.45)'; ctx.lineWidth = 2;
+    ctx.strokeRect(22, 22, w - 44, h - 44);
+  });
+  const innerPageMat = mat('#ffffff', { map: innerPageTexture, roughness: .9 });
+  const titleTexturesToRefresh = [];
   const builtShelves = new Set();
   function buildShelf(shelfPage) {
     if (builtShelves.has(shelfPage)) return;
     builtShelves.add(shelfPage);
     books.slice(shelfPage * BOOKS_PER_SHELF, (shelfPage + 1) * BOOKS_PER_SHELF).forEach((book, index) => {
     const row = index < 6 ? 0 : 1, column = index % 6;
-    const width = [.43, .47, .39, .49, .4, .44][column];
-    const height = [1.04, 1.13, .98, 1.1, 1.04, 1.14][column] - row * .04;
+    const style = spineStyleById[book.id] || {
+      fontFamily: "'DM Sans', Arial, sans-serif", fontWeight: 600, textColor: '#f3e7cf',
+      ruleColor: 'rgba(243, 231, 207, 0.7)', decoration: 'doubleRule', baseFontSize: 82,
+    };
+    const widthsByRow = [
+      [.42, .51, .37, .49, .44, .48],
+      [.40, .48, .42, .38, .44, .42],
+    ];
+    const heightsByRow = [
+      [1.07, 1.12, 1.00, 1.09, 1.06, 1.04],
+      [1.08, 1.08, 1.00, .94, .99, .98],
+    ];
+    const width = widthsByRow[row][column];
+    const height = heightsByRow[row][column];
+    const baseTiltZ = style.tiltZ || 0;
     const group = new THREE.Group();
-    const x = .29 + column * .53;
+    const xOffsetsByRow = [
+      [.27, .79, 1.29, 1.78, 2.31, 2.84],
+      [.26, .76, 1.27, 1.73, 2.20, 2.77],
+    ];
+    const x = xOffsetsByRow[row][column];
     const base = row === 0 ? 2.84 : 1.55;
-    group.position.set(x, base + height / 2, -.67);
+    group.position.set(x, base + height / 2 + (baseTiltZ ? .02 : 0), -.67);
+    group.userData.baseX = x;
     group.userData.baseY = group.position.y;
     room.add(group);
-    const cover = mat(book.color, { bumpMap: fabric, bumpScale: .006, roughness: .68 });
-    box(width - .055, height - .065, .78, [pageEdges, pageEdges, paper, paper, pageEdges, pageEdges], 0, 0, -.02, group);
-    box(.028, height, .86, cover, -width / 2 + .014, 0, 0, group, .008);
-    box(.028, height, .86, cover, width / 2 - .014, 0, 0, group, .008);
+    const pivot = new THREE.Group();
+    pivot.rotation.z = baseTiltZ;
+    group.add(pivot);
+    const cover = mat(book.color, { bumpMap: fabric, bumpScale: .006, roughness: .64 });
+    const coverShadeColor = new THREE.Color(book.color).multiplyScalar(.82).getStyle();
+    const coverEdge = mat(coverShadeColor, { bumpMap: fabric, bumpScale: .006, roughness: .68 });
+    // Right/back cover board and main cream page block.
+    const backCover = box(.028, height, .86, coverEdge, width / 2 - .014, 0, 0, pivot, .014);
+    backCover.castShadow = true;
+    const pageThickness = width - .082;
+    box(pageThickness, height - .05, .79, [innerPageMat, pageEdges, paper, paper, pageEdges, pageEdges], .01, 0, -.02, pivot);
+    // Clean hardcover front cover texture (visible on hover tilt & opening swing).
+    const frontCoverTex = canvasTexture(256, 384, (ctx, w, h) => {
+      ctx.fillStyle = book.color; ctx.fillRect(0, 0, w, h);
+      const shade = ctx.createLinearGradient(0, 0, w, 0);
+      shade.addColorStop(0, 'rgba(0,0,0,0.12)'); shade.addColorStop(.15, 'rgba(255,255,255,0.04)'); shade.addColorStop(1, 'rgba(0,0,0,0.08)');
+      ctx.fillStyle = shade; ctx.fillRect(0, 0, w, h);
+      if (style.coverPatch) {
+        ctx.fillStyle = style.coverPatch;
+        ctx.fillRect(w * .28, h * .18, w * .44, h * .28);
+      }
+      if (style.decoration === 'moleskine') {
+        ctx.fillStyle = '#5c3c27';
+        ctx.fillRect(w * .72, 0, 22, h);
+      } else {
+        ctx.strokeStyle = style.ruleColor; ctx.lineWidth = 2;
+        ctx.strokeRect(18, 18, w - 36, h - 36);
+      }
+      ctx.fillStyle = style.textColor; ctx.textAlign = 'center';
+      ctx.font = `600 18px ${style.fontFamily}`;
+      const words = book.title.split(' ').slice(0, 3);
+      words.forEach((word, idx) => ctx.fillText(word.slice(0, 14), w / 2, 110 + idx * 24));
+    });
+    const frontCoverArt = mat('#ffffff', { map: frontCoverTex, bumpMap: fabric, bumpScale: .005, roughness: .58 });
+    const frontPivot = new THREE.Group();
+    frontPivot.position.set(-width / 2 + .018, 0, .40);
+    pivot.add(frontPivot);
+    const frontBevel = style.decoration === 'moleskine' ? .02 : .014;
+    box(.028, height, .85, [innerPageMat, frontCoverArt, coverEdge, coverEdge, coverEdge, coverEdge], 0, 0, -.42, frontPivot, frontBevel);
+    // Five articulated parchment fan leaves that fan out smoothly between the cover and page block.
+    const leafCount = 5;
+    const leafPivots = [];
+    const leafGeo = new THREE.PlaneGeometry(.77, height - .06);
+    const leafMat = new THREE.MeshStandardMaterial({ map: innerPageTexture, roughness: .9, side: THREE.DoubleSide });
+    for (let i = 0; i < leafCount; i++) {
+      const lp = new THREE.Group();
+      lp.position.set(-width / 2 + .034 + i * .005, 0, .375);
+      pivot.add(lp);
+      const leaf = new THREE.Mesh(leafGeo, leafMat);
+      leaf.rotation.y = Math.PI / 2;
+      leaf.position.set(0, 0, -.385);
+      lp.add(leaf);
+      leafPivots.push(lp);
+    }
+    // Unified cloth/hardcover spine with subtle curvature, paper grain, and per-book detailing.
     const tex = canvasTexture(512, 1536, (ctx, w, h) => {
       ctx.scale(2, 2); w /= 2; h /= 2;
       ctx.fillStyle = book.color; ctx.fillRect(0, 0, w, h);
-      for (let j = 0; j < 9000; j++) { ctx.fillStyle = `rgba(255,255,255,${random() * .05})`; ctx.fillRect(random() * w, random() * h, 1, 2); }
-      const shade = ctx.createLinearGradient(0, 0, w, 0); shade.addColorStop(0, '#00000035'); shade.addColorStop(.2, '#ffffff09'); shade.addColorStop(.8, '#ffffff00'); shade.addColorStop(1, '#00000035'); ctx.fillStyle = shade; ctx.fillRect(0, 0, w, h);
-      ctx.strokeStyle = '#e5d2a080'; ctx.lineWidth = 2;
-      for (const yy of [43, 52, 704, 713]) { ctx.beginPath(); ctx.moveTo(25, yy); ctx.lineTo(w - 25, yy); ctx.stroke(); }
-      ctx.fillStyle = '#f3e8cd'; ctx.textAlign = 'center'; ctx.font = '28px Georgia'; ctx.fillText(book.number, w / 2, 105);
-      ctx.font = '34px Georgia'; ctx.fillText('✦', w / 2, 664);
+      for (let j = 0; j < 7000; j++) { ctx.fillStyle = `rgba(255,255,255,${random() * .035})`; ctx.fillRect(random() * w, random() * h, 1, 2); }
+      const shade = ctx.createLinearGradient(0, 0, w, 0);
+      shade.addColorStop(0, '#00000030'); shade.addColorStop(.18, '#ffffff14'); shade.addColorStop(.82, '#ffffff00'); shade.addColorStop(1, '#00000036');
+      ctx.fillStyle = shade; ctx.fillRect(0, 0, w, h);
+      ctx.strokeStyle = style.ruleColor; ctx.lineWidth = 2.5;
+      const drawRule = yy => { ctx.beginPath(); ctx.moveTo(18, yy); ctx.lineTo(w - 18, yy); ctx.stroke(); };
+      if (style.decoration === 'doubleRule') {
+        for (const yy of [58, 70, h - 70, h - 58]) drawRule(yy);
+      } else if (style.decoration === 'singleRule') {
+        for (const yy of [64, h - 64]) drawRule(yy);
+      } else if (style.decoration === 'verticalAccent') {
+        for (const yy of [58, 70, h - 70, h - 58]) drawRule(yy);
+        ctx.beginPath(); ctx.moveTo(w / 2, h - 138); ctx.lineTo(w / 2, h - 92); ctx.stroke();
+      } else if (style.decoration === 'flower') {
+        for (const yy of [64, h - 64]) drawRule(yy);
+        ctx.save();
+        ctx.translate(w / 2, h - 106);
+        ctx.strokeStyle = style.textColor; ctx.lineWidth = 2.2;
+        ctx.beginPath(); ctx.arc(0, 0, 7, 0, Math.PI * 2); ctx.stroke();
+        for (let p = 0; p < 8; p++) {
+          const a = (p * Math.PI) / 4;
+          ctx.beginPath(); ctx.arc(Math.cos(a) * 14, Math.sin(a) * 14, 5.5, 0, Math.PI * 2); ctx.stroke();
+        }
+        ctx.restore();
+      } else if (style.decoration === 'gitBranch') {
+        for (const yy of [64, h - 64]) drawRule(yy);
+        ctx.save();
+        ctx.translate(w / 2, h - 106);
+        ctx.strokeStyle = style.textColor; ctx.lineWidth = 2.6; ctx.lineCap = 'round';
+        ctx.beginPath(); ctx.moveTo(0, 14); ctx.lineTo(0, -10); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(0, 4); ctx.quadraticCurveTo(0, -6, 11, -10); ctx.stroke();
+        for (const [cx, cy] of [[0, 14], [0, -12], [11, -11]]) {
+          ctx.beginPath(); ctx.arc(cx, cy, 4, 0, Math.PI * 2); ctx.stroke();
+        }
+        ctx.restore();
+      } else if (style.decoration === 'band') {
+        ctx.fillStyle = style.ruleColor;
+        ctx.fillRect(0, h - 98, w, 46);
+      } else if (style.decoration === 'moleskine') {
+        ctx.fillStyle = '#5c3c27';
+        ctx.fillRect(0, 0, w, 18); ctx.fillRect(0, h - 18, w, 18);
+      } else if (style.decoration === 'clean') {
+        ctx.strokeStyle = 'rgba(0,0,0,0.12)'; ctx.lineWidth = 2;
+        ctx.strokeRect(12, 12, w - 24, h - 24);
+      }
     });
-    const spineMaterial = mat('#ffffff', { map: tex, bumpMap: fabric, bumpScale: .004, roughness: .62 });
-    const spine = box(width, height, .07, [cover, cover, cover, cover, spineMaterial, cover], 0, 0, .42, group, .018);
-    const titleTexture = canvasTexture(Math.round(1536 * width / height), 1536, (ctx, w, h) => {
+    const spineMaterial = mat('#ffffff', { map: tex, bumpMap: fabric, bumpScale: .005, roughness: .56 });
+    const spinePivot = new THREE.Group();
+    spinePivot.position.set(-width / 2 + .018, 0, .40);
+    pivot.add(spinePivot);
+    const spine = box(width, height, .068, [coverEdge, coverEdge, coverEdge, coverEdge, spineMaterial, coverEdge], width / 2 - .018, 0, .02, spinePivot, .03);
+    const titleOpts = {
+      fontFamily: style.fontFamily,
+      fontWeight: style.fontWeight,
+      fillStyle: style.textColor,
+      strokeStyle: style.strokeWidth ? style.textColor : '',
+      lineWidth: style.strokeWidth || 0,
+      baseFontSize: style.baseFontSize,
+    };
+    const titleW = Math.round(1536 * width / height), titleH = 1536;
+    const titleCanvas = document.createElement('canvas');
+    titleCanvas.width = titleW; titleCanvas.height = titleH;
+    const drawTitle = () => {
+      const ctx = titleCanvas.getContext('2d');
+      ctx.clearRect(0, 0, titleW, titleH);
+      ctx.save();
       ctx.scale(2, 2);
-      drawSpineTitle(ctx, book.title, w / 2, h / 2);
-    });
+      drawSpineTitle(ctx, book.title, titleW / 2, titleH / 2, titleOpts);
+      ctx.restore();
+    };
+    drawTitle();
+    const titleTexture = new THREE.CanvasTexture(titleCanvas);
+    titleTexture.colorSpace = THREE.SRGBColorSpace;
+    titleTexture.anisotropy = renderer.capabilities.getMaxAnisotropy();
+    titleTexturesToRefresh.push(() => { drawTitle(); titleTexture.needsUpdate = true; });
     // Keep printed names crisp and legible even with the room lights dimmed.
     const titleLabel = new THREE.Mesh(new THREE.PlaneGeometry(width, height), new THREE.MeshBasicMaterial({
       map: titleTexture, transparent: true, toneMapped: false, depthWrite: false,
     }));
-    titleLabel.position.set(0, 0, .461);
-    group.add(titleLabel);
-    for (const y of [-height * .42, height * .42]) {
-      box(width * .92, .014, .012, brass, 0, y, .458, group, .004);
+    titleLabel.position.set(width / 2 - .018, 0, .059);
+    spinePivot.add(titleLabel);
+    if (style.decoration === 'moleskine') {
+      const strapMat = mat('#5c3c27', { roughness: .75 });
+      // Vertical elastic band visible on top/bottom edges of the notebook.
+      box(.022, height + .008, .12, strapMat, width * .32, 0, -.04, pivot, .004);
+      // Pen loop / tab sticking out on the right edge of the spine.
+      box(.045, .07, .03, strapMat, width / 2 + .015, -.05, .28, pivot, .008);
+      // Hanging brown bookmark ribbon.
+      const ribbon = box(.032, .14, .012, strapMat, -.02, -height / 2 - .04, .06, pivot);
+      ribbon.rotation.z = -.18;
     }
-    const ribbon = box(.035, .16, .015, mat('#c7ac76'), width * .24, -height / 2 - .045, .39, group);
-    ribbon.rotation.z = -.06;
-    bookObjects.push({ group, spine, width, height, baseZ: -.67, baseY: group.position.y, book, shelfPage });
+    bookObjects.push({
+      group, pivot, spine, spinePivot, frontPivot, leafPivots,
+      width, height, row, column, baseTiltZ,
+      baseX: x, baseZ: -.67, baseY: group.position.y,
+      openProgress: 0, book, shelfPage,
+    });
     });
   }
   buildShelf(0);
+  if (document.fonts?.ready) {
+    document.fonts.ready.then(() => {
+      titleTexturesToRefresh.forEach(fn => fn());
+      requestRender();
+    });
+  }
   // Objects above the shelf are decorative only.
   plant(.5, 4.2, -.83, .8, true);
   plant(3.02, 4.2, -.85, .65);
@@ -370,8 +797,19 @@ export function createRoom(container, books, onReady, onFailure) {
     }
     ctx.fillStyle = '#ffffffdd'; ctx.font = '20px monospace'; ctx.fillText('make something meaningful.', 36, h - 40);
   });
-  box(1.83, 1.12, .1, dark, -1.76, 2.5, .11, room, .035);
-  box(1.69, .96, .014, new THREE.MeshBasicMaterial({ map: screenTex }), -1.76, 2.52, .17);
+  const desktopGroup = new THREE.Group(); room.add(desktopGroup);
+  const screenMaterial = new THREE.MeshStandardMaterial({
+    map: screenTex,
+    emissiveMap: screenTex,
+    emissive: '#ffffff',
+    emissiveIntensity: 1,
+    roughness: .22,
+    metalness: .08,
+  });
+  const screenOnColor = new THREE.Color('#ffffff');
+  const screenOffColor = new THREE.Color('#101513');
+  box(1.83, 1.12, .1, dark, -1.76, 2.5, .11, desktopGroup, .035);
+  box(1.69, .96, .014, screenMaterial, -1.76, 2.52, .17, desktopGroup);
   // Cool light from the display falls across the keyboard and desktop.
   // Place the emitter just in front of the glass so the monitor cannot block it.
   const monitorLight = new THREE.SpotLight('#b8e7df', .35, 4, Math.PI * .43, 1, 2);
@@ -385,8 +823,8 @@ export function createRoom(container, books, onReady, onFailure) {
   monitorLight.shadow.normalBias = .008;
   monitorLight.shadow.radius = 2;
   scene.add(monitorLight, monitorLight.target);
-  box(.09, .3, .09, metal, -1.76, 1.92, .11);
-  box(.65, .04, .36, metal, -1.76, 1.76, .18, room, .02);
+  box(.09, .3, .09, metal, -1.76, 1.92, .11, desktopGroup);
+  box(.65, .04, .36, metal, -1.76, 1.76, .18, desktopGroup, .02);
   box(2.03, .018, .66, mat('#41483f'), -1.68, 1.743, .96, room, .06);
   box(1.14, .045, .36, dark, -1.88, 1.78, .95, room, .02);
   const keycap = mat('#b6beb0', { roughness: .62 });
@@ -397,8 +835,8 @@ export function createRoom(container, books, onReady, onFailure) {
   }
   box(.48, .018, .057, keycap, -1.939, 1.815, 1.057, room, .007);
   const mouse = sphere(.13, dark, -.94, 1.79, .98); mouse.scale.set(.6, .34, 1);
-  plant(-.4, 1.74, .04, .54);
-  plant(-3.15, 1.74, .13, .55, true);
+  poinsettiaPot(-.4, 1.74, .04, .54);
+  poinsettiaPot(-3.15, 1.74, .13, .55);
   // Warm articulated desk lamp.
   const lampGroup = new THREE.Group(); room.add(lampGroup);
   cylinder(.19, .2, .04, metal, -2.98, 1.75, .91, lampGroup);
@@ -498,24 +936,95 @@ export function createRoom(container, books, onReady, onFailure) {
   for (let i = 0; i < 44; i++) for (const z of [.97, 2.43]) {
     box(.013, .012, .12, rugThread, -1.82 + i * .066, .055, z, room, .004);
   }
-  // A softly crowned upholstered seat and splayed legs keep the silhouette light.
-  const upholstery = new THREE.MeshPhysicalMaterial({ color: '#89947a', bumpMap: fabric, bumpScale: .009,
-    roughness: .94, sheen: .45, sheenColor: '#bdc4a3', sheenRoughness: .9 });
-  contactShadow(-1.6, .073, 2.1, 1.2, .95, .45);
-  turned([[0, 0], [.33, 0], [.38, .02], [.405, .05], [.41, .085], [.395, .125], [.36, .15], [0, .165]],
-    upholstery, -1.6, .89, 2.1);
-  cylinder(.34, .36, .055, darkWood, -1.6, .89, 2.1);
-  const seatSeam = new THREE.Mesh(new THREE.TorusGeometry(.39, .008, 8, 64), mat('#8a9174'));
-  seatSeam.rotation.x = Math.PI / 2; seatSeam.position.set(-1.6, 1.015, 2.1); room.add(seatSeam);
-  for (const [dx, dz] of [[-.23, -.23], [.23, -.23], [-.23, .23], [.23, .23]]) {
-    const foot = new THREE.Vector3(-1.6 + dx * 1.28, .08, 2.1 + dz * 1.28);
-    const top = new THREE.Vector3(-1.6 + dx, .89, 2.1 + dz);
-    const center = foot.clone().add(top).multiplyScalar(.5);
-    const leg = cylinder(.043, .03, foot.distanceTo(top), darkWood, center.x, center.y, center.z);
-    leg.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), top.sub(foot).normalize());
+  // TTRacing-style red gaming chair with Luffy X-scar backrest, pillows, armrests, and 5-star caster base.
+  contactShadow(-1.6, .073, 2.05, 1.45, 1.25, .48);
+  const chairGroup = new THREE.Group();
+  chairGroup.position.set(-1.6, .068, 2.05);
+  chairGroup.rotation.y = -.82;
+  room.add(chairGroup);
+  const chairRed = new THREE.MeshPhysicalMaterial({
+    color: '#cc2c2c', bumpMap: fabric, bumpScale: .009, roughness: .84, sheen: .35, sheenColor: '#f06060', sheenRoughness: .85,
+  });
+  const chairDarkRed = new THREE.MeshPhysicalMaterial({
+    color: '#9b1e22', bumpMap: fabric, bumpScale: .009, roughness: .86, sheen: .3, sheenColor: '#d94848', sheenRoughness: .88,
+  });
+  const chairBlue = mat('#2a4d87', { bumpMap: fabric, bumpScale: .006, roughness: .7 });
+  const chairBlack = mat('#1f2126', { roughness: .48, metalness: .15 });
+  const chairBackTex = canvasTexture(512, 1024, (ctx, w, h) => {
+    ctx.fillStyle = '#cc2c2c'; ctx.fillRect(0, 0, w, h);
+    const shade = ctx.createLinearGradient(0, 0, w, 0);
+    shade.addColorStop(0, 'rgba(0,0,0,0.16)'); shade.addColorStop(.2, 'rgba(255,255,255,0.04)');
+    shade.addColorStop(.8, 'rgba(255,255,255,0.02)'); shade.addColorStop(1, 'rgba(0,0,0,0.16)');
+    ctx.fillStyle = shade; ctx.fillRect(0, 0, w, h);
+    // Subtle vertical panel stitching lines.
+    ctx.strokeStyle = 'rgba(110,16,18,0.45)'; ctx.lineWidth = 4;
+    ctx.beginPath(); ctx.moveTo(w * .22, 60); ctx.lineTo(w * .22, h - 60); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(w * .78, 60); ctx.lineTo(w * .78, h - 60); ctx.stroke();
+    // Iconic X-shaped scar motif in the center of the backrest.
+    ctx.save();
+    ctx.translate(w / 2, h * .44);
+    ctx.strokeStyle = '#751216'; ctx.lineWidth = 22; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(-78, -82); ctx.lineTo(78, 82); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(78, -82); ctx.lineTo(-78, 82); ctx.stroke();
+    ctx.lineWidth = 10; ctx.strokeStyle = '#5a0c10';
+    for (const [sx, sy] of [[-46, -48], [46, -48], [-46, 48], [46, 48]]) {
+      ctx.beginPath(); ctx.moveTo(sx - 12, sy + 12); ctx.lineTo(sx + 12, sy - 12); ctx.stroke();
+    }
+    ctx.restore();
+  });
+  const chairBackMat = mat('#ffffff', { map: chairBackTex, bumpMap: fabric, bumpScale: .008, roughness: .8 });
+  // 5-star caster base and gas-lift column.
+  cylinder(.09, .10, .10, chairBlack, 0, .14, 0, chairGroup);
+  cylinder(.042, .052, .52, chairBlack, 0, .42, 0, chairGroup);
+  for (let i = 0; i < 5; i++) {
+    const angle = (i * Math.PI * 2) / 5;
+    const arm = new THREE.Group();
+    arm.rotation.y = angle;
+    chairGroup.add(arm);
+    const spoke = box(.055, .042, .48, chairBlack, 0, .11, .24, arm, .014);
+    spoke.rotation.x = .10;
+    // Vertical caster stem and twin-wheel caster at the tip of each spoke.
+    cylinder(.014, .014, .05, chairBlack, 0, .065, .46, arm);
+    for (const side of [-1, 1]) {
+      const wheel = new THREE.Mesh(new THREE.CylinderGeometry(.045, .045, .026, 20), chairBlack);
+      wheel.rotation.z = Math.PI / 2;
+      wheel.position.set(side * .024, .045, .46);
+      wheel.castShadow = true;
+      arm.add(wheel);
+    }
   }
-  const footrest = new THREE.Mesh(new THREE.TorusGeometry(.34, .018, 10, 48), metal);
-  footrest.rotation.x = Math.PI / 2; footrest.position.set(-1.6, .34, 2.1); footrest.castShadow = true; room.add(footrest);
+  // Under-seat tilt mechanism and adjustment paddles.
+  box(.28, .08, .32, chairBlack, 0, .68, .02, chairGroup, .015);
+  box(.03, .02, .22, chairBlack, .18, .65, -.05, chairGroup, .006).rotation.z = -.2;
+  box(.03, .02, .22, chairBlack, -.18, .65, -.05, chairGroup, .006).rotation.z = .2;
+  // Contoured seat cushion with raised bolsters and blue trim.
+  box(.76, .14, .76, chairRed, 0, .77, 0, chairGroup, .05);
+  for (const side of [-1, 1]) {
+    const bolster = box(.13, .17, .74, chairRed, side * .37, .81, .01, chairGroup, .05);
+    bolster.rotation.z = side * -.14;
+    box(.035, .06, .66, chairBlue, side * .41, .76, .01, chairGroup, .01);
+    // 4D armrest post and padded top.
+    const post = box(.06, .39, .08, chairBlack, side * .47, .96, .02, chairGroup, .015);
+    post.rotation.z = side * -.05;
+    box(.12, .048, .44, chairBlack, side * .48, 1.16, -.03, chairGroup, .018);
+  }
+  // High-back racing backrest with side bolsters, headrest pillow, and lumbar cushion.
+  const backGroup = new THREE.Group();
+  backGroup.position.set(0, .79, .33);
+  backGroup.rotation.x = .14;
+  chairGroup.add(backGroup);
+  box(.72, 1.38, .15, [chairRed, chairRed, chairRed, chairRed, chairRed, chairBackMat], 0, .69, 0, backGroup, .06);
+  box(.64, 1.22, .05, chairBlack, 0, .67, .07, backGroup, .03);
+  for (const side of [-1, 1]) {
+    const wing = box(.14, 1.24, .16, chairRed, side * .36, .66, -.04, backGroup, .05);
+    wing.rotation.y = side * -.26;
+    const bluePiping = box(.03, .72, .06, chairBlue, side * .41, .42, -.02, backGroup, .01);
+    bluePiping.rotation.y = side * -.26;
+  }
+  // Headrest pillow + elastic strap and lumbar support cushion.
+  box(.42, .22, .11, chairDarkRed, 0, 1.20, -.10, backGroup, .045);
+  box(.74, .04, .17, chairBlack, 0, 1.20, 0, backGroup, .01);
+  box(.50, .28, .13, chairDarkRed, 0, .24, -.11, backGroup, .05);
   // Soft studio illumination and late-afternoon sunlight.
   const ambient = new THREE.AmbientLight('#fff2d4', .5); scene.add(ambient);
   const hemisphere = new THREE.HemisphereLight('#f5f0d8', '#8b8872', 1.25); scene.add(hemisphere);
@@ -529,6 +1038,7 @@ export function createRoom(container, books, onReady, onFailure) {
   sunlight.shadow.radius = 3;
   scene.add(sunlight, sunlight.target);
   const fill = new THREE.DirectionalLight('#edf2df', .85); fill.position.set(5, 4, 3); scene.add(fill);
+  let desktopLevel = 1, desktopTarget = 1;
   function updateDaylight() {
     // Indirect daylight falls with the opening; a little light filters through the linen.
     const opening = 1 - curtainLevel;
@@ -540,7 +1050,20 @@ export function createRoom(container, books, onReady, onFailure) {
     sunPatch.opacity = night ? 0 : .15 * opening * opening;
     // The screen's spill becomes more apparent as daylight fades, independently of the lamp.
     const daylight = (night ? .16 : 1) * (.12 + .88 * opening);
-    monitorLight.intensity = .35 + 5 * (1 - daylight);
+    monitorLight.intensity = (.35 + 5 * (1 - daylight)) * (desktopLevel * desktopLevel);
+  }
+  function updateDesktop(delta) {
+    if (desktopLevel === desktopTarget) return;
+    if (reducedMotion.matches) desktopLevel = desktopTarget;
+    else {
+      const responseTime = desktopTarget > desktopLevel ? .08 : .1;
+      desktopLevel = THREE.MathUtils.lerp(desktopTarget, desktopLevel, Math.exp(-delta / responseTime));
+      if (Math.abs(desktopLevel - desktopTarget) < .001) desktopLevel = desktopTarget;
+    }
+    const power = desktopLevel * desktopLevel;
+    screenMaterial.emissiveIntensity = power;
+    screenMaterial.color.copy(screenOffColor).lerp(screenOnColor, desktopLevel);
+    updateDaylight();
   }
   function updateCurtains(delta) {
     if (curtainLevel === curtainTarget) return;
@@ -553,9 +1076,10 @@ export function createRoom(container, books, onReady, onFailure) {
   // A feathered grounding shadow avoids projecting the cutaway walls across the page.
   contactShadow(0, -.245, .25, 11.5, 7.5, .45, scene);
 
-  let activeBook = null, frameId, previousFrameTime = 0;
+  let activeBook = null, openBookId = null, frameId, previousFrameTime = 0, lastShadowUpdate = 0;
   const hits = document.getElementById('book-targets');
   const lampHit = document.getElementById('lamp-toggle');
+  const desktopHit = document.getElementById('desktop-toggle');
   const curtainHit = document.getElementById('curtain-toggle');
   const curtainRaycaster = new THREE.Raycaster();
   const curtainPointer = new THREE.Vector2();
@@ -579,29 +1103,40 @@ export function createRoom(container, books, onReady, onFailure) {
   });
   renderer.domElement.addEventListener('pointerleave', () => { renderer.domElement.style.cursor = ''; });
   const lampBounds = new THREE.Box3().setFromObject(lampGroup);
-  function projectTargets() {
+  const desktopBounds = new THREE.Box3().setFromObject(desktopGroup);
+  function projectBounds(bounds, targetEl, pad = 12) {
     const w = container.clientWidth, h = container.clientHeight;
-    bookObjects.forEach(({ group, width, height, book }) => {
-      if (!group.visible) return;
-      const points = [new THREE.Vector3(-width / 2, -height / 2, .46), new THREE.Vector3(width / 2, -height / 2, .46), new THREE.Vector3(width / 2, height / 2, .46), new THREE.Vector3(-width / 2, height / 2, .46)];
-      // Target positions stay on the resting spines so a pulling book cannot trigger hover flicker.
-      points.forEach(p => { p.add(new THREE.Vector3(group.position.x, group.userData.baseY, -.67)); p.project(camera); p.set((p.x + 1) * w / 2, (-p.y + 1) * h / 2, 0); });
-      const minX = Math.min(...points.map(p => p.x)), minY = Math.min(...points.map(p => p.y));
-      const maxX = Math.max(...points.map(p => p.x)), maxY = Math.max(...points.map(p => p.y));
-      const button = hits.querySelector(`[data-book="${book.id}"]`);
-      if (button) { Object.assign(button.style, { left: `${minX - 1}px`, top: `${minY - 1}px`, width: `${maxX - minX + 2}px`, height: `${maxY - minY + 2}px` }); }
-    });
     const corners = [];
-    for (const x of [lampBounds.min.x, lampBounds.max.x])
-      for (const y of [lampBounds.min.y, lampBounds.max.y])
-        for (const z of [lampBounds.min.z, lampBounds.max.z]) {
+    for (const x of [bounds.min.x, bounds.max.x])
+      for (const y of [bounds.min.y, bounds.max.y])
+        for (const z of [bounds.min.z, bounds.max.z]) {
           const p = new THREE.Vector3(x, y, z).project(camera);
           corners.push({ x: (p.x + 1) * w / 2, y: (1 - p.y) * h / 2 });
         }
     const left = Math.min(...corners.map(p => p.x)), right = Math.max(...corners.map(p => p.x));
     const top = Math.min(...corners.map(p => p.y)), bottom = Math.max(...corners.map(p => p.y));
-    const hitWidth = Math.max(44, right - left + 12), hitHeight = Math.max(44, bottom - top + 12);
-    Object.assign(lampHit.style, { left: `${(left + right - hitWidth) / 2}px`, top: `${(top + bottom - hitHeight) / 2}px`, width: `${hitWidth}px`, height: `${hitHeight}px` });
+    const hitWidth = Math.max(44, right - left + pad), hitHeight = Math.max(44, bottom - top + pad);
+    Object.assign(targetEl.style, { left: `${(left + right - hitWidth) / 2}px`, top: `${(top + bottom - hitHeight) / 2}px`, width: `${hitWidth}px`, height: `${hitHeight}px` });
+  }
+  function projectTargets() {
+    const w = container.clientWidth, h = container.clientHeight;
+    bookObjects.forEach(({ group, width, height, baseX, baseY, baseZ, baseTiltZ, book }) => {
+      if (!group.visible) return;
+      const points = [new THREE.Vector3(-width / 2, -height / 2, .46), new THREE.Vector3(width / 2, -height / 2, .46), new THREE.Vector3(width / 2, height / 2, .46), new THREE.Vector3(-width / 2, height / 2, .46)];
+      // Target positions stay on the resting spines so a pulling book cannot trigger hover flicker.
+      points.forEach(p => {
+        if (baseTiltZ) p.applyAxisAngle(new THREE.Vector3(0, 0, 1), baseTiltZ);
+        p.add(new THREE.Vector3(baseX, baseY, baseZ));
+        p.project(camera);
+        p.set((p.x + 1) * w / 2, (-p.y + 1) * h / 2, 0);
+      });
+      const minX = Math.min(...points.map(p => p.x)), minY = Math.min(...points.map(p => p.y));
+      const maxX = Math.max(...points.map(p => p.x)), maxY = Math.max(...points.map(p => p.y));
+      const button = hits.querySelector(`[data-book="${book.id}"]`);
+      if (button) { Object.assign(button.style, { left: `${minX - 1}px`, top: `${minY - 1}px`, width: `${maxX - minX + 2}px`, height: `${maxY - minY + 2}px` }); }
+    });
+    projectBounds(lampBounds, lampHit);
+    projectBounds(desktopBounds, desktopHit, 4);
     // An invisible, keyboard-accessible touch target sits on the gathered fabric.
     const curtainControl = new THREE.Vector3(-3.16, 3.65, -1.42).project(camera);
     Object.assign(curtainHit.style, { left: `${(curtainControl.x + 1) * w / 2}px`, top: `${(1 - curtainControl.y) * h / 2}px` });
@@ -611,25 +1146,66 @@ export function createRoom(container, books, onReady, onFailure) {
     const delta = Math.min(Math.max((time - previousFrameTime) / 1000, 0), .1);
     previousFrameTime = time;
     updateLamp(delta);
+    updateDesktop(delta);
     updateCurtains(delta);
-    let booksMoving = false;
+    let booksMoving = false, shadowDirty = false;
+    const focusBook = bookObjects.find(o => o.group.visible && o.book.id === (openBookId || activeBook));
     for (const object of bookObjects) {
       if (!object.group.visible) continue;
-      const selected = activeBook === object.book.id;
-      const target = object.baseZ + (selected ? .36 : 0);
-      const tilt = reducedMotion.matches ? 0 : selected ? -.045 : 0;
-      const oldZ = object.group.position.z, oldTilt = object.group.rotation.x;
-      const blend = reducedMotion.matches ? 1 : 1 - Math.exp(-delta / .08);
-      object.group.position.z = THREE.MathUtils.lerp(oldZ, target, blend);
-      object.group.rotation.x = THREE.MathUtils.lerp(oldTilt, tilt, blend);
-      if (Math.abs(object.group.position.z - target) < .0005) object.group.position.z = target;
-      if (Math.abs(object.group.rotation.x - tilt) < .0001) object.group.rotation.x = tilt;
-      if (oldZ !== object.group.position.z || oldTilt !== object.group.rotation.x) renderer.shadowMap.needsUpdate = true;
-      booksMoving ||= object.group.position.z !== target || object.group.rotation.x !== tilt;
+      const opened = openBookId === object.book.id;
+      const hovered = !opened && activeBook === object.book.id;
+      const openFocus = openBookId && focusBook && focusBook !== object && focusBook.row === object.row;
+      const neighbor = openFocus ? Math.sign(object.column - focusBook.column) : 0;
+      const targetZ = object.baseZ + (opened ? .88 : hovered ? .34 : 0);
+      const targetY = object.baseY + (reducedMotion.matches ? 0 : opened ? .16 : hovered ? .05 : 0);
+      const targetX = object.baseX + (reducedMotion.matches ? 0 : neighbor * .035);
+      const targetRotX = reducedMotion.matches ? 0 : opened ? -.08 : hovered ? -.06 : 0;
+      const targetRotY = reducedMotion.matches ? 0 : opened ? -1.12 : hovered ? -.14 : 0;
+      const targetRotZ = (opened || hovered ? 0 : object.baseTiltZ) + (reducedMotion.matches ? 0 : neighbor * -.028);
+      const targetOpen = reducedMotion.matches ? (opened ? 1 : 0) : opened ? 1 : 0;
+      const blend = reducedMotion.matches ? 1 : 1 - Math.exp(-delta / .085);
+      const openBlend = reducedMotion.matches ? 1 : 1 - Math.exp(-delta / .11);
+      const oldX = object.group.position.x, oldY = object.group.position.y, oldZ = object.group.position.z;
+      const oldRx = object.pivot.rotation.x, oldRy = object.pivot.rotation.y, oldRz = object.pivot.rotation.z;
+      const oldOpen = object.openProgress;
+      object.group.position.x = THREE.MathUtils.lerp(oldX, targetX, blend);
+      object.group.position.y = THREE.MathUtils.lerp(oldY, targetY, blend);
+      object.group.position.z = THREE.MathUtils.lerp(oldZ, targetZ, blend);
+      object.pivot.rotation.x = THREE.MathUtils.lerp(oldRx, targetRotX, blend);
+      object.pivot.rotation.y = THREE.MathUtils.lerp(oldRy, targetRotY, blend);
+      object.pivot.rotation.z = THREE.MathUtils.lerp(oldRz, targetRotZ, blend);
+      object.openProgress = THREE.MathUtils.lerp(oldOpen, targetOpen, openBlend);
+      if (Math.abs(object.group.position.x - targetX) < .002) object.group.position.x = targetX;
+      if (Math.abs(object.group.position.y - targetY) < .002) object.group.position.y = targetY;
+      if (Math.abs(object.group.position.z - targetZ) < .002) object.group.position.z = targetZ;
+      if (Math.abs(object.pivot.rotation.x - targetRotX) < .001) object.pivot.rotation.x = targetRotX;
+      if (Math.abs(object.pivot.rotation.y - targetRotY) < .001) object.pivot.rotation.y = targetRotY;
+      if (Math.abs(object.pivot.rotation.z - targetRotZ) < .001) object.pivot.rotation.z = targetRotZ;
+      if (Math.abs(object.openProgress - targetOpen) < .004) object.openProgress = targetOpen;
+      const swing = object.openProgress * Math.PI * .94;
+      object.frontPivot.rotation.y = swing;
+      object.spinePivot.rotation.y = swing * .5;
+      object.leafPivots.forEach((lp, i) => {
+        const t = THREE.MathUtils.clamp((object.openProgress - i * .055) / .73, 0, 1);
+        const eased = t * t * (3 - 2 * t);
+        lp.rotation.y = eased * Math.PI * (.91 - i * .012);
+      });
+      if (oldX !== object.group.position.x || oldY !== object.group.position.y || oldZ !== object.group.position.z ||
+          oldRx !== object.pivot.rotation.x || oldRy !== object.pivot.rotation.y || oldRz !== object.pivot.rotation.z) {
+        shadowDirty = true;
+      }
+      booksMoving ||= object.group.position.x !== targetX || object.group.position.y !== targetY ||
+        object.group.position.z !== targetZ || object.pivot.rotation.x !== targetRotX ||
+        object.pivot.rotation.y !== targetRotY || object.pivot.rotation.z !== targetRotZ ||
+        object.openProgress !== targetOpen;
+    }
+    if (shadowDirty && (!booksMoving || time - lastShadowUpdate > 120)) {
+      renderer.shadowMap.needsUpdate = true;
+      lastShadowUpdate = time;
     }
     renderer.render(scene, camera);
     // Static lighting changes reuse shadow maps; stop drawing once motion settles.
-    if ((booksMoving || lampLevel !== lampTarget || curtainLevel !== curtainTarget) && !document.hidden) frameId = requestAnimationFrame(render);
+    if ((booksMoving || lampLevel !== lampTarget || desktopLevel !== desktopTarget || curtainLevel !== curtainTarget) && !document.hidden) frameId = requestAnimationFrame(render);
     else frameId = null;
   }
   function requestRender() {
@@ -663,19 +1239,30 @@ export function createRoom(container, books, onReady, onFailure) {
     setShelfPage(page) {
       if (!Number.isInteger(page) || page < 0 || page >= Math.ceil(books.length / BOOKS_PER_SHELF)) return;
       activeBook = null;
+      openBookId = null;
       buildShelf(page);
       for (const object of bookObjects) {
         object.group.visible = object.shelfPage === page;
-        object.group.position.z = object.baseZ;
-        object.group.rotation.x = 0;
+        object.group.position.set(object.baseX, object.baseY, object.baseZ);
+        object.pivot.rotation.set(0, 0, 0);
+        object.openProgress = 0;
+        object.frontPivot.rotation.y = 0;
+        object.spinePivot.rotation.y = 0;
+        object.leafPivots.forEach(lp => { lp.rotation.y = 0; });
       }
       renderer.shadowMap.needsUpdate = true;
       projectTargets(); requestRender();
     },
     hover(id) { activeBook = id; requestRender(); },
+    setOpen(id) { openBookId = id; requestRender(); },
     setLamp(on) {
       lampTarget = on ? 1 : 0;
       if (reducedMotion.matches) updateLamp(0);
+      requestRender();
+    },
+    setDesktop(on) {
+      desktopTarget = on ? 1 : 0;
+      if (reducedMotion.matches) updateDesktop(0);
       requestRender();
     },
     setCurtains(closed) {

@@ -19,9 +19,13 @@ test('renders a real 3D room and each of the twelve books opens its own chapter'
     await button.click();
     await expect(page.getByRole('dialog')).toBeVisible();
     await expect(page.locator('#reader-title')).toHaveText(name);
-    await expect(page.locator('.content-section')).toHaveCount(i < 2 ? 0 : 1);
-    await expect(page.locator('.book-page-status')).toHaveText('Page 1 of 3');
-    if (i < 2) await expect(page.locator('.coding-card')).toHaveCount(1);
+    await expect(page.locator('.book-page-status')).toHaveText('Spread 1 of 4');
+    await expect(page.locator('.book-toc-link')).toHaveCount(3);
+    await page.getByRole('button', { name: 'Next page', exact: true }).click();
+    await expect(page.locator('.book-page-status')).toHaveText('Spread 2 of 4');
+    if (i < 2) await expect(page.locator('.reader-cover .coding-card')).toHaveCount(1);
+    else await expect(page.locator('.reader-cover .content-section')).toHaveCount(1);
+    await expect(page.locator('.reader-pages .page-bullets li').first()).toBeVisible();
     await page.getByRole('button', { name: 'Close book' }).click();
     await expect(page.getByRole('dialog')).not.toBeVisible();
   }
@@ -53,12 +57,14 @@ test('keyboard readers can open and close a book with focus restored', async ({ 
   await page.keyboard.press('Tab');
   await expect(page.getByRole('button', { name: 'Next page', exact: true })).toBeFocused();
   await page.keyboard.press('Enter');
-  await expect(page.locator('.book-page-status')).toHaveText('Page 2 of 3');
+  await expect(page.locator('.book-page-status')).toHaveText('Spread 2 of 4');
   await page.keyboard.press('ArrowRight');
-  await expect(page.locator('.book-page-status')).toHaveText('Page 3 of 3');
+  await expect(page.locator('.book-page-status')).toHaveText('Spread 3 of 4');
+  await page.keyboard.press('ArrowRight');
+  await expect(page.locator('.book-page-status')).toHaveText('Spread 4 of 4');
   await expect(page.getByRole('button', { name: 'Previous page', exact: true })).toBeFocused();
   await page.keyboard.press('ArrowLeft');
-  await expect(page.locator('.book-page-status')).toHaveText('Page 2 of 3');
+  await expect(page.locator('.book-page-status')).toHaveText('Spread 3 of 4');
   await page.keyboard.press('Escape');
   await expect(page.getByRole('dialog')).not.toBeVisible();
   await expect(page.locator('#book-targets button').first()).toBeFocused();
@@ -80,7 +86,7 @@ test('mobile supports touch opening, scrolling the full content, and dismissal',
   await expect(curtains).toHaveAttribute('aria-pressed', 'false');
   await page.getByRole('button', { name: 'Open Selected work', exact: true }).tap();
   await expect(page.locator('#reader-title')).toHaveText('Selected work');
-  await page.getByRole('combobox', { name: 'Go to page' }).selectOption('2');
+  await page.getByRole('combobox', { name: 'Go to page' }).selectOption('3');
   await page.locator('.sample-note').scrollIntoViewIfNeeded();
   await expect(page.locator('.sample-note')).toBeVisible();
   await page.getByRole('button', { name: 'Close book' }).tap();
@@ -103,6 +109,7 @@ test('WebGL unavailable still provides all book content', async ({ page }) => {
   await page.goto('/');
   await expect(page.locator('#room')).toHaveClass(/fallback/);
   await expect(page.getByRole('button', { name: 'Desk lamp', exact: true })).toBeHidden();
+  await expect(page.getByRole('button', { name: 'Desktop monitor', exact: true })).toBeHidden();
   await expect(page.getByRole('button', { name: 'Window curtains', exact: true })).toBeHidden();
   await page.getByRole('button', { name: 'Open Say hello', exact: true }).click();
   await expect(page.locator('#reader-title')).toHaveText('Say hello');
@@ -125,6 +132,21 @@ test('dark mode follows the system initially and remembers an explicit choice', 
   await page.locator('#book-targets button').first().click();
   await expect(page.getByRole('dialog')).toBeVisible();
   await expect(page.locator('.reader-pages')).toHaveCSS('background-color', 'rgb(37, 46, 39)');
+});
+
+test('the desktop monitor can be turned on and off', async ({ page }) => {
+  await page.emulateMedia({ colorScheme: 'light' });
+  await ready(page);
+  const desktop = page.getByRole('button', { name: 'Desktop monitor', exact: true });
+  const canvas = page.locator('.room-canvas');
+  await expect(desktop).toHaveAttribute('aria-pressed', 'true');
+  const screenOn = await canvas.screenshot();
+  await desktop.click();
+  await expect(desktop).toHaveAttribute('aria-pressed', 'false');
+  await expect.poll(async () => (await canvas.screenshot()).equals(screenOn), { timeout: 15_000 }).toBe(false);
+  await desktop.focus();
+  await page.keyboard.press('Space');
+  await expect(desktop).toHaveAttribute('aria-pressed', 'true');
 });
 
 test('the lamp changes rendered lighting and works independently of the theme', async ({ page }) => {
@@ -175,4 +197,46 @@ test('curtains change the room, retain their state across themes, and support ke
   await page.keyboard.press('Enter');
   await expect(curtains).toHaveAttribute('aria-pressed', 'true');
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+});
+
+test('readers can hold and drag to turn pages forward, backward, or cancel mid-turn', async ({ page }) => {
+  await ready(page);
+  await page.locator('#book-targets button').first().click();
+  await expect(page.getByRole('dialog')).toBeVisible();
+  await expect(page.locator('.book-page-status')).toHaveText('Spread 1 of 4');
+
+  const reader = page.locator('#reader');
+  const leftPage = page.locator('.reader-cover');
+  const rightPage = page.locator('.reader-pages');
+  await expect(rightPage).toHaveAttribute('data-can-turn', 'true');
+  const rightBox = await rightPage.boundingBox();
+  const rightStartX = rightBox.x + rightBox.width * 0.8;
+  const rightY = rightBox.y + rightBox.height * 0.5;
+
+  // Hold and drag left on the right page past threshold to turn to spread 2.
+  await page.mouse.move(rightStartX, rightY);
+  await page.mouse.down();
+  await page.mouse.move(rightStartX - rightBox.width * 0.55, rightY, { steps: 8 });
+  await expect(reader).toHaveClass(/is-turning-page/);
+  await page.mouse.up();
+  await expect(page.locator('.book-page-status')).toHaveText('Spread 2 of 4');
+  await expect(leftPage).toHaveAttribute('data-can-turn', 'true');
+
+  // Small drag left on the right page cancels and stays on spread 2.
+  await page.mouse.move(rightStartX, rightY);
+  await page.mouse.down();
+  await page.mouse.move(rightStartX - 24, rightY, { steps: 4 });
+  await page.mouse.up();
+  await expect(page.locator('.book-page-status')).toHaveText('Spread 2 of 4');
+
+  // Hold and drag right on the left page past threshold to turn back to spread 1.
+  const leftBox = await leftPage.boundingBox();
+  const leftStartX = leftBox.x + leftBox.width * 0.2;
+  const leftY = leftBox.y + leftBox.height * 0.5;
+  await page.mouse.move(leftStartX, leftY);
+  await page.mouse.down();
+  await page.mouse.move(leftStartX + leftBox.width * 0.55, leftY, { steps: 8 });
+  await expect(reader).toHaveClass(/is-turning-page/);
+  await page.mouse.up();
+  await expect(page.locator('.book-page-status')).toHaveText('Spread 1 of 4');
 });

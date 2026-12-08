@@ -43,9 +43,9 @@
             <div class="room-loading" id="room-loading"><span class="loading-book"></span><p>Arranging the bookshelf…</p></div>
             <div id="book-targets" class="book-targets" aria-label="Portfolio books"></div>
             <button id="lamp-toggle" class="lamp-hit" type="button" aria-label="Desk lamp" aria-pressed="true" hidden></button>
+            <button id="desktop-toggle" class="desktop-hit" type="button" aria-label="Desktop monitor" aria-pressed="true" hidden></button>
             <button id="curtain-toggle" class="curtain-toggle" type="button" aria-label="Window curtains" aria-pressed="false" hidden></button>
             <div id="book-preview" class="book-preview" role="status" aria-live="polite" hidden></div>
-            <div class="scene-caption"><span class="tiny-spark">✳</span> A quiet place for curious things.</div>
           </div>
           <nav id="shelf-navigation" class="shelf-navigation" aria-label="Browse bookshelves" hidden><button type="button" id="previous-shelf" aria-label="Previous shelf">← Previous shelf</button><span id="shelf-status" role="status"></span><button type="button" id="next-shelf" aria-label="Next shelf">Next shelf →</button></nav>
           <div class="mobile-collection" aria-label="Larger book covers for touch"><p class="collection-label">THE COLLECTION <span>Pick your next chapter</span></p><div id="mobile-books" class="mobile-books"></div></div>
@@ -56,7 +56,35 @@
     </div>
     <dialog id="reader" class="reader" aria-labelledby="reader-title">
       <button class="close-reader" aria-label="Close book">×</button>
+      <div class="book-stage" aria-hidden="true">
+        <div class="anim-fan-page" style="--leaf: 5"></div>
+        <div class="anim-fan-page" style="--leaf: 4"></div>
+        <div class="anim-fan-page" style="--leaf: 3"></div>
+        <div class="anim-fan-page" style="--leaf: 2"></div>
+        <div class="anim-fan-page" style="--leaf: 1"></div>
+        <div class="anim-fan-page" style="--leaf: 0"></div>
+        <div class="anim-front-cover">
+          <div class="anim-cover-front">
+            <div class="anim-cover-panel">
+              <span class="anim-cover-volume" id="anim-cover-volume"></span>
+              <h3 class="anim-cover-title" id="anim-cover-title"></h3>
+              <div class="anim-cover-crest"><span>✦</span></div>
+              <span class="anim-cover-category" id="anim-cover-category"></span>
+            </div>
+            <div class="anim-cover-foreedge"></div>
+          </div>
+          <div class="anim-cover-back"></div>
+        </div>
+      </div>
       <div class="reader-cover"><span class="cover-edition">THE PERSONAL COLLECTION</span><span class="cover-symbol" aria-hidden="true">✳</span><div><p id="reader-category"></p><h2 id="reader-title"></h2></div><span id="reader-volume"></span></div>
+      <div class="reader-turn-stage" aria-hidden="true">
+        <div class="reader-turn-underneath reader-turn-face"></div>
+        <div class="reader-turn-leaf">
+          <div class="reader-turn-front reader-turn-face"></div>
+          <div class="reader-turn-back"></div>
+          <div class="reader-turn-shadow"></div>
+        </div>
+      </div>
       <div class="reader-pages" tabindex="0" role="region" aria-label="Chapter content"><div class="page-top"><span>FROM AKHIL’S BOOKSHELF</span><span id="page-number"></span></div><div id="reader-content"></div><div class="page-bottom"><span>Every chapter starts with curiosity.</span><span>✦</span></div></div>
     </dialog>
     <script type="module" src="/src/entry.js"></script>

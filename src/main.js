@@ -10,13 +10,16 @@ const preview = document.getElementById('book-preview');
 const reader = document.getElementById('reader');
 const content = document.getElementById('reader-content');
 const closeButton = document.querySelector('.close-reader');
-let scene, activeButton;
+let scene, activeButton, openTimer, closeTimer;
 const canHover = window.matchMedia('(hover: hover)');
+const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 const themeToggle = document.getElementById('theme-toggle');
 const lampToggle = document.getElementById('lamp-toggle');
+const desktopToggle = document.getElementById('desktop-toggle');
 const curtainToggle = document.getElementById('curtain-toggle');
 let theme = document.documentElement.dataset.theme;
 let lampOn = true;
+let desktopOn = true;
 let curtainsClosed = false;
 
 function applyTheme(nextTheme) {
@@ -37,6 +40,12 @@ lampToggle.addEventListener('click', () => {
   lampOn = !lampOn;
   scene?.setLamp(lampOn);
   lampToggle.setAttribute('aria-pressed', String(lampOn));
+  hidePreview();
+});
+desktopToggle.addEventListener('click', () => {
+  desktopOn = !desktopOn;
+  scene?.setDesktop(desktopOn);
+  desktopToggle.setAttribute('aria-pressed', String(desktopOn));
   hidePreview();
 });
 curtainToggle.addEventListener('click', () => {
@@ -76,21 +85,52 @@ function hidePreview() {
   scene?.hover(null);
 }
 function openBook(book, button) {
+  clearTimeout(openTimer);
+  clearTimeout(closeTimer);
   activeButton = button;
   hidePreview();
+  scene?.setOpen(book.id);
   reader.style.setProperty('--book-color', book.color);
   reader.classList.toggle('long-title', book.title.length > 22);
   document.getElementById('reader-category').textContent = book.category;
   document.getElementById('reader-title').textContent = book.title;
   document.getElementById('reader-volume').textContent = `AKHIL / VOLUME ${book.number}`;
+  document.getElementById('anim-cover-volume').textContent = `VOL. ${book.number}`;
+  document.getElementById('anim-cover-title').textContent = book.title;
+  document.getElementById('anim-cover-category').textContent = book.category;
   mountBookPages(content, book, { onChange: (index, total) => {
-    document.getElementById('page-number').textContent = `${String(index + 1).padStart(2, '0')} / ${String(total).padStart(2, '0')}`;
+    const rightNum = String(index * 2 + 2).padStart(2, '0');
+    const totalPages = String(total * 2).padStart(2, '0');
+    document.getElementById('page-number').textContent = `PAGE ${rightNum} / ${totalPages}`;
   } });
-  reader.showModal();
+  reader.classList.remove('is-opening', 'is-closing');
+  if (!reader.open) reader.showModal();
+  if (!reducedMotion.matches) {
+    void reader.offsetWidth;
+    reader.classList.add('is-opening');
+    openTimer = setTimeout(() => reader.classList.remove('is-opening'), 1120);
+  }
   reader.scrollTop = 0;
   document.querySelector('.reader-pages').scrollTop = 0;
   document.body.style.overflow = 'hidden';
   closeButton.focus({ preventScroll: true });
+}
+function closeBook() {
+  if (!reader.open) return;
+  if (reducedMotion.matches || reader.classList.contains('is-closing')) {
+    clearTimeout(closeTimer);
+    reader.close();
+    return;
+  }
+  clearTimeout(openTimer);
+  reader.classList.remove('is-opening', 'is-turning-page', 'is-holding-page', 'is-settling', 'turn-next', 'turn-prev');
+  reader.style.removeProperty('--turn-progress');
+  void reader.offsetWidth;
+  reader.classList.add('is-closing');
+  scene?.setOpen(null);
+  closeTimer = setTimeout(() => {
+    if (reader.open) reader.close();
+  }, 420);
 }
 for (const book of books) {
   const button = element('button', '', 'book-hit');
@@ -137,7 +177,11 @@ document.getElementById('previous-shelf').onclick = event => showShelf(shelfPage
 document.getElementById('next-shelf').onclick = event => showShelf(shelfPage + 1, event.currentTarget);
 document.querySelector('.guide-count').replaceChildren(document.createTextNode(`${books.length} BOOKS`), document.createElement('br'), document.createTextNode('ENDLESS CURIOSITY'));
 showShelf(0);
-closeButton.addEventListener('click', () => reader.close());
+closeButton.addEventListener('click', closeBook);
+reader.addEventListener('cancel', event => {
+  event.preventDefault();
+  closeBook();
+});
 reader.addEventListener('keydown', event => {
   if (event.key !== 'Tab') return;
   const focusable = [...reader.querySelectorAll('button:not(:disabled), select, a[href], summary, [tabindex="0"]')].filter(el => el.getClientRects().length);
@@ -150,9 +194,13 @@ reader.addEventListener('keydown', event => {
 });
 reader.addEventListener('click', event => {
   const rect = reader.getBoundingClientRect();
-  if (event.target === reader && (event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom)) reader.close();
+  if (event.target === reader && (event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom)) closeBook();
 });
 reader.addEventListener('close', () => {
+  clearTimeout(openTimer);
+  clearTimeout(closeTimer);
+  reader.classList.remove('is-opening', 'is-closing');
+  scene?.setOpen(null);
   document.body.style.overflow = '';
   activeButton?.focus({ preventScroll: true });
   hidePreview();
@@ -164,6 +212,7 @@ document.getElementById('year').textContent = new Date().getFullYear();
 function showFallback() {
   scene = undefined;
   lampToggle.hidden = true;
+  desktopToggle.hidden = true;
   curtainToggle.hidden = true;
   room.classList.add('fallback', 'is-ready');
   document.getElementById('room-loading').hidden = true;
@@ -175,10 +224,12 @@ try {
     room.classList.add('is-ready');
     document.getElementById('room-loading').hidden = true;
     lampToggle.hidden = room.classList.contains('fallback');
+    desktopToggle.hidden = room.classList.contains('fallback');
     curtainToggle.hidden = room.classList.contains('fallback');
   }, showFallback);
   scene.setTheme(theme);
   scene.setLamp(lampOn);
+  scene.setDesktop(desktopOn);
 } catch (error) {
   console.warn('3D rendering is unavailable; using the accessible bookshelf.', error);
   showFallback();
