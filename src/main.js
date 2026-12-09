@@ -92,9 +92,6 @@ function openBook(book, button) {
   scene?.setOpen(book.id);
   reader.style.setProperty('--book-color', book.color);
   reader.classList.toggle('long-title', book.title.length > 22);
-  document.getElementById('reader-category').textContent = book.category;
-  document.getElementById('reader-title').textContent = book.title;
-  document.getElementById('reader-volume').textContent = `AKHIL / VOLUME ${book.number}`;
   document.getElementById('anim-cover-volume').textContent = `VOL. ${book.number}`;
   document.getElementById('anim-cover-title').textContent = book.title;
   document.getElementById('anim-cover-category').textContent = book.category;
