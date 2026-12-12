@@ -78,6 +78,7 @@ test('admin edits survive reload and reach the shelf and reader', async ({ page 
   expect(await readFile(join(directory, '.book-editor/books.previous.json'), 'utf8')).toBe(original);
   // The already-open shelf must update automatically after saving.
   await shelf.getByRole('button', { name: 'Open My story', exact: true }).click();
+  await shelf.locator('.open-cover').click();
   await expect(shelf.locator('#reader-title')).toHaveText('My story');
   await expect(shelf.locator('.content-heading')).toHaveText('Hello from my edited book');
   await expect(shelf.locator('.content-lead')).toHaveCSS('white-space', 'pre-wrap');
@@ -206,6 +207,7 @@ test('new books and their pages save, reorder, reopen, and appear on the next 3D
   await expect(page.locator('#book-targets button:visible')).toHaveCount(1);
   await page.screenshot({ path: testInfo.outputPath('new-book-on-shelf.png'), animations: 'disabled', fullPage: true });
   await page.getByRole('button', { name: 'Open Research journal', exact: true }).click();
+  await page.locator('.open-cover').click();
   await expect(page.locator('.book-page-status')).toHaveText('Page 1 of 2');
   await expect(page.locator('.content-section')).toContainText('Next findings.');
   await page.getByRole('button', { name: 'Next page', exact: true }).click();
@@ -217,6 +219,7 @@ test('new books and their pages save, reorder, reopen, and appear on the next 3D
   await page.getByRole('button', { name: 'Previous shelf', exact: true }).click();
   await expect(page.locator('#book-targets button:visible')).toHaveCount(12);
   await page.getByRole('button', { name: 'Open DSA', exact: true }).click();
+  await page.locator('.open-cover').click();
   for (const [i, platform] of ['leetcode', 'hackerrank', 'geeksforgeeks'].entries()) {
     await expect(page.locator('.coding-card')).toHaveCount(1);
     await expect(page.locator('.coding-card')).toHaveAttribute('data-platform', platform);

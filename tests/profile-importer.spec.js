@@ -69,6 +69,7 @@ test('one-click imports persist, group correctly, and accumulate progress withou
   await page.goto(baseURL);
   await expect(page.locator('#profile-miner')).toHaveCount(0);
   await page.getByRole('button', { name: 'Open DSA', exact: true }).click();
+  await page.locator('.open-cover').click();
   await expect(page.locator('.coding-card')).toHaveCount(1);
   await expect(page.locator('.coding-card[data-platform="leetcode"]')).toContainText('Last saved data');
   await expect(page.locator('.coding-card[data-platform="leetcode"] svg')).toHaveAttribute('role', 'img');
@@ -76,6 +77,7 @@ test('one-click imports persist, group correctly, and accumulate progress withou
   await page.screenshot({ path: testInfo.outputPath('dsa-reader.png'), animations: 'disabled', fullPage: true });
   await page.getByRole('button', { name: 'Close book' }).click();
   await page.getByRole('button', { name: 'Open Competitive Programming', exact: true }).click();
+  await page.locator('.open-cover').click();
   await page.getByRole('button', { name: 'Next page', exact: true }).click();
   await expect(page.locator('[data-platform="codeforces"]')).toContainText('Contest rating over time');
   await expect(page.locator('[data-platform="codeforces"]')).toContainText('1,500');

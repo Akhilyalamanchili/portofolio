@@ -10,6 +10,9 @@ const preview = document.getElementById('book-preview');
 const reader = document.getElementById('reader');
 const content = document.getElementById('reader-content');
 const closeButton = document.querySelector('.close-reader');
+const openCoverButton = document.querySelector('.open-cover');
+const readerPages = document.querySelector('.reader-pages');
+const readerCover = document.querySelector('.reader-cover');
 let scene, activeButton, openTimer, closeTimer;
 const canHover = window.matchMedia('(hover: hover)');
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -95,26 +98,42 @@ function openBook(book, button) {
   document.getElementById('anim-cover-volume').textContent = `VOL. ${book.number}`;
   document.getElementById('anim-cover-title').textContent = book.title;
   document.getElementById('anim-cover-category').textContent = book.category;
+  openCoverButton.setAttribute('aria-label', `Open cover of ${book.title}`);
+  reader.setAttribute('aria-label', book.title);
+  reader.removeAttribute('aria-labelledby');
   mountBookPages(content, book, { onChange: (index, total) => {
     const rightNum = String(index * 2 + 2).padStart(2, '0');
     const totalPages = String(total * 2).padStart(2, '0');
     document.getElementById('page-number').textContent = `PAGE ${rightNum} / ${totalPages}`;
   } });
   reader.classList.remove('is-opening', 'is-closing');
+  reader.classList.add('is-closed');
+  readerPages.inert = readerCover.inert = true;
   if (!reader.open) reader.showModal();
+  reader.scrollTop = 0;
+  readerPages.scrollTop = 0;
+  document.body.style.overflow = 'hidden';
+  openCoverButton.focus({ preventScroll: true });
+}
+function openCover() {
+  if (!reader.open || !reader.classList.contains('is-closed')) return;
+  reader.classList.remove('is-closed');
   if (!reducedMotion.matches) {
     void reader.offsetWidth;
     reader.classList.add('is-opening');
-    openTimer = setTimeout(() => reader.classList.remove('is-opening'), 1120);
+    openTimer = setTimeout(() => {
+      reader.classList.remove('is-opening');
+      readerPages.inert = readerCover.inert = false;
+    }, 1120);
+  } else {
+    readerPages.inert = readerCover.inert = false;
   }
-  reader.scrollTop = 0;
-  document.querySelector('.reader-pages').scrollTop = 0;
-  document.body.style.overflow = 'hidden';
   closeButton.focus({ preventScroll: true });
 }
+openCoverButton.addEventListener('click', openCover);
 function closeBook() {
   if (!reader.open) return;
-  if (reducedMotion.matches || reader.classList.contains('is-closing')) {
+  if (reducedMotion.matches || reader.classList.contains('is-closed') || reader.classList.contains('is-closing')) {
     clearTimeout(closeTimer);
     reader.close();
     return;
@@ -181,7 +200,7 @@ reader.addEventListener('cancel', event => {
 });
 reader.addEventListener('keydown', event => {
   if (event.key !== 'Tab') return;
-  const focusable = [...reader.querySelectorAll('button:not(:disabled), select, a[href], summary, [tabindex="0"]')].filter(el => el.getClientRects().length);
+  const focusable = [...reader.querySelectorAll('button:not(:disabled), select, a[href], summary, [tabindex="0"]')].filter(el => el.getClientRects().length && !el.closest('[inert]'));
   const first = focusable[0], last = focusable.at(-1);
   if (event.shiftKey && document.activeElement === first) {
     event.preventDefault(); last.focus();
@@ -196,7 +215,8 @@ reader.addEventListener('click', event => {
 reader.addEventListener('close', () => {
   clearTimeout(openTimer);
   clearTimeout(closeTimer);
-  reader.classList.remove('is-opening', 'is-closing');
+  reader.classList.remove('is-closed', 'is-opening', 'is-closing');
+  readerPages.inert = readerCover.inert = false;
   scene?.setOpen(null);
   document.body.style.overflow = '';
   activeButton?.focus({ preventScroll: true });
