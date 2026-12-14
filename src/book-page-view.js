@@ -1,4 +1,4 @@
-import { getBookPages } from './book-pages.js';
+import { getBookPages, parseRichTextSegments } from './book-pages.js';
 import { renderCoding } from './coding-view.js';
 import { metricLabels } from './coding-data.js';
 import './book-pages.css';
@@ -8,6 +8,30 @@ const el = (tag, text, className) => {
   const node = document.createElement(tag);
   if (text !== undefined) node.textContent = text;
   if (className) node.className = className;
+  return node;
+};
+
+function appendRichText(parent, text) {
+  for (const segment of parseRichTextSegments(text)) {
+    if (segment.type === 'text') {
+      parent.append(document.createTextNode(segment.text));
+    } else {
+      const link = document.createElement('a');
+      link.className = 'book-inline-link';
+      link.textContent = segment.text;
+      link.href = segment.href;
+      if (segment.external) {
+        link.target = '_blank';
+        link.rel = 'noopener noreferrer';
+      }
+      parent.append(link);
+    }
+  }
+}
+
+const richEl = (tag, text, className) => {
+  const node = el(tag, undefined, className);
+  appendRichText(node, text);
   return node;
 };
 
@@ -126,7 +150,7 @@ export function mountBookPages(container, book, { initialPage = 0, onChange = ()
       if (includeIds) title.id = 'reader-title';
       mid.append(cat, title);
       if (book.heading) mid.append(el('p', book.heading, 'cover-heading'));
-      if (book.lead || book.summary) mid.append(el('p', book.lead || book.summary, 'cover-lead'));
+      if (book.lead || book.summary) mid.append(richEl('p', book.lead || book.summary, 'cover-lead'));
       const vol = el('span', `AKHIL / VOLUME ${book.number} · PAGE 01`);
       if (includeIds) vol.id = 'reader-volume';
       else vol.className = 'cover-volume-line';
@@ -149,7 +173,7 @@ export function mountBookPages(container, book, { initialPage = 0, onChange = ()
     } else {
       for (const section of page.sections || []) {
         const block = el('section', undefined, 'content-section');
-        block.append(el('h4', section.title), el('p', section.text));
+        block.append(el('h4', section.title), richEl('p', section.text));
         contentWrap.append(block);
       }
       if (!page.sections?.length) {
@@ -167,7 +191,7 @@ export function mountBookPages(container, book, { initialPage = 0, onChange = ()
       target.replaceChildren(el('p', '02 / Introduction & Contents', 'book-page-eyebrow'));
       target.append(el('h3', 'Inside this volume', 'content-heading'));
       if (book.summary || book.lead) {
-        target.append(el('p', book.summary || book.lead, 'content-lead'));
+        target.append(richEl('p', book.summary || book.lead, 'content-lead'));
       }
       const toc = el('ol', undefined, 'book-toc');
       pages.forEach((page, i) => {
@@ -214,7 +238,7 @@ export function mountBookPages(container, book, { initialPage = 0, onChange = ()
     const bullets = buildAchievementBullets(book, page);
     const list = el('ul', undefined, 'page-bullets');
     for (const item of bullets) {
-      list.append(el('li', item));
+      list.append(richEl('li', item));
     }
     target.append(list);
 
@@ -233,7 +257,7 @@ export function mountBookPages(container, book, { initialPage = 0, onChange = ()
         tags.append(...book.tags.map(tag => el('span', tag)));
         target.append(tags);
       }
-      if (book.note) target.append(el('p', book.note, 'sample-note'));
+      if (book.note) target.append(richEl('p', book.note, 'sample-note'));
     }
   }
 

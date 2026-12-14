@@ -899,51 +899,52 @@
   },
   {
     "id": "backend",
-    "title": "Backend",
-    "spine": "BACKEND",
-    "category": "Under the surface",
+    "title": "Languages & ML",
+    "spine": "LANGUAGES & ML",
+    "category": "Code & intelligence",
     "color": "#d29947",
     "number": "03",
-    "summary": "The systems behind the scenes: APIs, data, and the logic connecting everything.",
-    "heading": "Good things beneath the surface.",
-    "lead": "A sample chapter for server-side skills and the systems that keep an application working.",
+    "summary": "Working with Python and Java, exploring Rust basics, and building machine learning models and neural networks.",
+    "heading": "From syntax to neural networks.",
+    "lead": "The programming languages I work with and my exploration of machine learning models and neural networks.",
     "sections": [],
     "tags": [
-      "Node.js",
-      "REST APIs",
-      "SQL",
-      "Sample toolkit"
+      "Python",
+      "Java",
+      "Rust",
+      "Machine Learning",
+      "Neural Networks"
     ],
-    "note": "A chapter in progress. This is temporary portfolio content; personal details and verified links will be added later.",
+    "note": "",
     "showReference": false,
     "pages": [
       {
         "id": "page-1",
-        "title": "APIs & application logic",
+        "title": "Python & Java",
         "sections": [
           {
-            "title": "APIs & application logic",
-            "text": "A place to describe experience with Node.js, Express, Python, or the server frameworks I actually use."
+            "title": "Python & Java",
+            "text": "My main languages for problem solving and building projects. I use Python for scripting, data work, and machine learning, and Java for object-oriented design and DSA."
           }
         ]
       },
       {
         "id": "page-2",
-        "title": "Working with data",
+        "title": "Basics of Rust",
         "sections": [
           {
-            "title": "Working with data",
-            "text": "Add databases, data modelling, and examples of designing a useful, reliable data flow."
+            "title": "Basics of Rust",
+            "text": "Learning the fundamentals of Rust—ownership, borrowing, and strong type safety—to understand how lower-level systems code works."
           }
         ]
       },
       {
         "id": "page-3",
-        "title": "Building with care",
+        "title": "ML models & neural networks",
         "sections": [
           {
-            "title": "Building with care",
-            "text": "Document real experience with validation, authentication, testing, and deployment here."
+            "title": "ML models & neural networks",
+            "text": "Working with machine learning models and neural networks, from preparing data and training loops to evaluating how models learn and generalize."
           }
         ]
       }
@@ -956,16 +957,17 @@
     "category": "Made with curiosity",
     "color": "#4b6d82",
     "number": "04",
-    "summary": "Experiments, side quests, and ideas made real. A few things from the workbench.",
+    "summary": "Experiments, ideas in motion, and projects from the workbench.",
     "heading": "Small ideas. Real things.",
-    "lead": "A collection of projects, with space for the story behind each one.",
+    "lead": "Built work alongside upcoming concepts I'm planning to explore.",
     "sections": [],
     "tags": [
-      "Creative development",
-      "Problem solving",
-      "Work in progress"
+      "3D Portfolio",
+      "Machine Learning",
+      "Game Concepts",
+      "Ideas in progress"
     ],
-    "note": "A chapter in progress. This is temporary portfolio content; personal details and verified links will be added later.",
+    "note": "",
     "showReference": true,
     "pages": [
       {
@@ -975,29 +977,40 @@
           {
             "title": "01 — The bookshelf portfolio",
             "text": "This interactive 3D room turns a portfolio into a collection of books. Built with Three.js, procedural geometry, custom materials, and accessible HTML reading views.",
-            "detail": "Three.js · JavaScript · CSS · This project"
+            "detail": "Three.js · JavaScript · CSS · Live project"
           }
         ]
       },
       {
         "id": "page-2",
-        "title": "02 — Your next project",
+        "title": "02 — ML drone stabilization",
         "sections": [
           {
-            "title": "02 — Your next project",
-            "text": "Replace this sample with a real project: the problem, your approach, what you built, and what you learned.",
-            "detail": "Project placeholder"
+            "title": "02 — ML drone stabilization",
+            "text": "An upcoming machine learning project focused on keeping a drone balanced in mid-air while wind forces hit it from all sides, using neural networks to learn real-time stabilization and control.",
+            "detail": "Planned · Python · Neural Networks"
           }
         ]
       },
       {
         "id": "page-3",
-        "title": "03 — An experiment worth sharing",
+        "title": "03 — Community spotlight game",
         "sections": [
           {
-            "title": "03 — An experiment worth sharing",
-            "text": "A home for a side project, open-source contribution, or creative experiment. Add screenshots and a verified project link when ready.",
-            "detail": "Project placeholder"
+            "title": "03 — Community spotlight game",
+            "text": "An interactive social game concept for groups and communities: one person is selected in the spotlight, and everyone else shares their thoughts, ideas, and questions about them. Still in the early brainstorming stage.",
+            "detail": "Concept · Interactive group game"
+          }
+        ]
+      },
+      {
+        "id": "page-4",
+        "title": "04 — Private library & Q&A board",
+        "sections": [
+          {
+            "title": "04 — Private library & Q&A board",
+            "text": "A community-only virtual library built for spaces like a classroom or a software company. Members fill the shelves with shared books, while a question board lets anyone post questions for others in that private space to answer and leave solutions.",
+            "detail": "Concept · Community knowledge space"
           }
         ]
       }
@@ -1012,14 +1025,15 @@
     "number": "05",
     "summary": "Repositories, experiments, and the ongoing habit of building in public.",
     "heading": "Behind every idea, a commit.",
-    "lead": "This chapter will connect to my GitHub profile and the repositories I want to share.",
+    "lead": "My GitHub profile and featured repositories—including this 3D portfolio and Torus AI.",
     "sections": [],
     "tags": [
-      "Repositories",
-      "Open source",
-      "Version control"
+      "GitHub",
+      "3D Portfolio",
+      "Torus AI",
+      "Open source"
     ],
-    "note": "A chapter in progress. This is temporary portfolio content; personal details and verified links will be added later.",
+    "note": "",
     "showReference": false,
     "pages": [
       {
@@ -1027,8 +1041,13 @@
         "title": "Featured repositories",
         "sections": [
           {
-            "title": "Featured repositories",
-            "text": "Add a few selected repositories with a short explanation of what each one does and why it matters."
+            "title": "3D Portfolio",
+            "text": "This interactive 3D bookshelf portfolio—turning projects, coding profiles, and notes into a room of books built with Three.js, JavaScript, and HTML/CSS."
+          },
+          {
+            "title": "Torus AI",
+            "text": "Featured AI/ML repository exploring intelligent systems and machine learning ideas.",
+            "detail": "github.com/Akhilyalamanchili"
           }
         ]
       },
@@ -1038,7 +1057,7 @@
         "sections": [
           {
             "title": "How I work",
-            "text": "Use this space for open-source contributions, collaboration, documentation, and the lessons learned while working with others."
+            "text": "Using Git and GitHub to track experiments, iterate on new ideas, and keep code organized as projects grow from rough concepts into working builds."
           }
         ]
       },
@@ -1048,7 +1067,7 @@
         "sections": [
           {
             "title": "Profile link",
-            "text": "My personal GitHub URL will be added here. No placeholder profile is linked."
+            "text": "Explore all my repositories and ongoing work at https://github.com/Akhilyalamanchili."
           }
         ]
       }
@@ -1061,45 +1080,47 @@
     "category": "One puzzle at a time",
     "color": "#d4c39e",
     "number": "06",
-    "summary": "Algorithms, patterns, and the satisfaction of finding a simpler solution.",
+    "summary": "Competitive programming, DSA, and over a decade of strategy and puzzle-solving through games.",
     "heading": "A little better, one problem at a time.",
-    "lead": "A place for my coding profiles, learning progress, and favourite problem-solving ideas.",
+    "lead": "Combining 130+ rated contests and 400+ DSA problems with 10+ years of strategy, puzzle, and exploration gaming.",
     "sections": [],
     "tags": [
-      "Algorithms",
-      "Data structures",
-      "Consistent practice"
+      "DSA",
+      "Competitive Programming",
+      "Strategy",
+      "Chess & Gaming",
+      "Problem Solving"
     ],
-    "note": "A chapter in progress. This is temporary portfolio content; personal details and verified links will be added later.",
+    "note": "",
     "showReference": false,
     "pages": [
       {
         "id": "page-1",
-        "title": "LeetCode & coding profiles",
+        "title": "DSA & competitive programming",
         "sections": [
           {
-            "title": "LeetCode & coding profiles",
-            "text": "Add my verified LeetCode, CodeChef, or Codeforces links here. Any ratings and problem counts should come from my actual profiles."
+            "title": "DSA & competitive programming",
+            "text": "Consistent practice across platforms: 391 problems solved on LeetCode (165 Easy, 207 Medium, 19 Hard), 39 on GeeksforGeeks, and 9 on HackerRank—alongside 130 rated contests across CodeChef (peak 1530, 310 solved), Codeforces (peak 1193), and AtCoder (peak 445)."
           }
         ]
       },
       {
         "id": "page-2",
-        "title": "What I’m practising",
+        "title": "Strategy & puzzle games",
         "sections": [
           {
-            "title": "What I’m practising",
-            "text": "Sample topics: arrays, strings, trees, graphs, dynamic programming, and choosing the right data structure."
+            "title": "Strategy & puzzle games",
+            "text": "Over 10 years of experience in Clash of Clans, Minecraft, Chess, and other puzzle-solving games. Planning attacks, managing resources, and thinking several moves ahead built a strong strategic mindset that carries directly into algorithm design."
           }
         ]
       },
       {
         "id": "page-3",
-        "title": "What the numbers don’t say",
+        "title": "Patience, focus & exploration",
         "sections": [
           {
-            "title": "What the numbers don’t say",
-            "text": "Explain a challenging problem, an insight that clicked, or a practice habit that helped me improve."
+            "title": "Patience, focus & exploration",
+            "text": "Exploring demanding games—from horror titles like Resident Evil to tough boss encounters in God of War and open-world discovery in Elden Ring—trained my patience, focus under pressure, pattern recognition, and habit of finding hidden solutions on my own without a guide."
           }
         ]
       }
@@ -1112,36 +1133,37 @@
     "category": "The journey so far",
     "color": "#637354",
     "number": "07",
-    "summary": "Teams, collaborations, and lessons collected along the way.",
+    "summary": "ICPC leadership, hackathons, and the lessons collected along the way.",
     "heading": "Learning through doing.",
-    "lead": "A timeline for real experience. The entries below are prompts, not employment claims.",
+    "lead": "Real contest leadership, hackathons, and honest lessons from working with teams under pressure.",
     "sections": [],
     "tags": [
-      "Collaboration",
-      "Ownership",
-      "Growth"
+      "ICPC",
+      "Hackathons",
+      "Team Leadership",
+      "Continuous Learning"
     ],
-    "note": "A chapter in progress. This is temporary portfolio content; personal details and verified links will be added later.",
+    "note": "",
     "showReference": false,
     "pages": [
       {
         "id": "page-1",
-        "title": "Your role · Your organisation",
+        "title": "Team Lead · ICPC",
         "sections": [
           {
-            "title": "Your role · Your organisation",
-            "text": "Add the role, organisation, dates, and a concise description of the work. Focus on what you contributed and the impact you can verify.",
-            "detail": "Experience placeholder"
+            "title": "Team Lead · ICPC",
+            "text": "Led my team in the ICPC coding contest, quickly getting us to 3 solved problems in the first hour. In the remaining two hours, we got stuck debugging and ran into a miscommunication on one problem—an experience that taught me how much clear team alignment matters when the clock is ticking.",
+            "detail": "ICPC · Team Lead"
           }
         ]
       },
       {
         "id": "page-2",
-        "title": "Collaborations & community",
+        "title": "Hackathons & events",
         "sections": [
           {
-            "title": "Collaborations & community",
-            "text": "Include hackathons, team projects, volunteering, or open-source work that shaped your approach."
+            "title": "Hackathons & events",
+            "text": "Participated in multiple hackathons with a simple goal: to learn. Rather than focusing on winning, I join these events to explore new ideas, see how others build, and always walk away knowing something I didn't before."
           }
         ]
       },
@@ -1151,7 +1173,7 @@
         "sections": [
           {
             "title": "The takeaways",
-            "text": "What did the experience teach you about communication, ownership, or working through an unfamiliar problem?"
+            "text": "Every contest and hackathon reinforces the same lessons: communicate clearly before diving into code, stay calm when debugging under pressure, and treat every event as a chance to learn."
           }
         ]
       }
@@ -1164,16 +1186,19 @@
     "category": "The foundations",
     "color": "#933c34",
     "number": "08",
-    "summary": "Formal foundations and the learning that happens outside the classroom.",
+    "summary": "B.Tech in AIML at Aditya University and the self-directed learning alongside it.",
     "heading": "Stay a student of something.",
-    "lead": "This chapter is ready for my actual education, coursework, and learning milestones.",
+    "lead": "Formal foundations in Artificial Intelligence & Machine Learning at Aditya University, paired with hands-on problem solving.",
     "sections": [],
     "tags": [
-      "Foundations",
-      "Self-directed learning",
-      "Curiosity"
+      "B.Tech AIML",
+      "Aditya University",
+      "8.3 CGPA",
+      "PyTorch",
+      "Rust",
+      "Competitive Programming"
     ],
-    "note": "A chapter in progress. This is temporary portfolio content; personal details and verified links will be added later.",
+    "note": "",
     "showReference": false,
     "pages": [
       {
@@ -1181,19 +1206,19 @@
         "title": "Degree & institution",
         "sections": [
           {
-            "title": "Degree & institution",
-            "text": "Add your degree, institution, field of study, and dates here.",
-            "detail": "Education placeholder"
+            "title": "B.Tech in Artificial Intelligence & Machine Learning",
+            "text": "Pursuing a Bachelor of Technology (B.Tech) in the AIML branch at Aditya University with an 8.3 CGPA.",
+            "detail": "Aditya University · B.Tech AIML · 8.3 CGPA"
           }
         ]
       },
       {
         "id": "page-2",
-        "title": "Relevant coursework",
+        "title": "Focus areas",
         "sections": [
           {
-            "title": "Relevant coursework",
-            "text": "Include the classes that connect to your work, such as computer science fundamentals, databases, software engineering, or mathematics."
+            "title": "Focus areas",
+            "text": "Core computer science and AIML foundations—data structures and algorithms, object-oriented programming, machine learning models, neural networks, and the math behind how they work."
           }
         ]
       },
@@ -1203,7 +1228,7 @@
         "sections": [
           {
             "title": "Beyond the syllabus",
-            "text": "Make room for independent learning, workshops, reading, and the small experiments that turned theory into understanding."
+            "text": "Outside the classroom, I actively learn and practice competitive programming, build neural networks and ML experiments with PyTorch, and explore the fundamentals of Rust."
           }
         ]
       }
@@ -1216,46 +1241,47 @@
     "category": "Everyday companions",
     "color": "#4b7a7d",
     "number": "09",
-    "summary": "The tools, workflows, and small habits that make building a little better.",
+    "summary": "The environment, languages, and everyday tools behind my workflow.",
     "heading": "Tools for the workbench.",
-    "lead": "An editable sample of the everyday tools behind the work.",
+    "lead": "The setup, editors, and libraries I rely on for competitive programming, ML experiments, and building.",
     "sections": [],
     "tags": [
-      "Git",
+      "Arch Linux",
       "VS Code",
-      "Figma",
-      "Sample toolkit"
+      "Git & GitHub",
+      "PyTorch",
+      "Jupyter"
     ],
-    "note": "A chapter in progress. This is temporary portfolio content; personal details and verified links will be added later.",
+    "note": "",
     "showReference": false,
     "pages": [
       {
         "id": "page-1",
-        "title": "Build & collaborate",
+        "title": "Environment & editor",
         "sections": [
           {
-            "title": "Build & collaborate",
-            "text": "Git, GitHub, VS Code, and the terminal. Replace this sample list with the tools you use and how they support your workflow."
+            "title": "Environment & editor",
+            "text": "I work on Arch Linux with Hyprland, using Zsh in the terminal, VS Code for coding, and Git/GitHub to track and share my projects."
           }
         ]
       },
       {
         "id": "page-2",
-        "title": "Design & explore",
+        "title": "ML & experimentation",
         "sections": [
           {
-            "title": "Design & explore",
-            "text": "A place for design tools, prototyping methods, sketches, and the ways an idea takes shape before the code."
+            "title": "ML & experimentation",
+            "text": "Python, PyTorch, and Jupyter Notebooks are my go-to tools for experimenting with machine learning models, neural networks, and quick prototypes."
           }
         ]
       },
       {
         "id": "page-3",
-        "title": "Ship & improve",
+        "title": "Languages & problem solving",
         "sections": [
           {
-            "title": "Ship & improve",
-            "text": "Add your real testing, deployment, and debugging tools, along with a useful lesson from using them."
+            "title": "Languages & problem solving",
+            "text": "Java and Python for DSA and competitive programming contests, alongside Cargo and Rust as I explore lower-level programming."
           }
         ]
       }
@@ -1319,35 +1345,41 @@
     "category": "The short version",
     "color": "#6c788a",
     "number": "11",
-    "summary": "The highlights, gathered in one place. A concise overview of the journey.",
+    "summary": "Yalamanchili Akhil — B.Tech AIML student, competitive programmer, and problem solver.",
     "heading": "The story, at a glance.",
-    "lead": "This chapter will hold a concise, accurate summary of my background.",
+    "lead": "Second-year B.Tech (AIML) student at Aditya University (2024–2028) with strong foundations in C, C++, Python, Java, and DSA.",
     "sections": [],
     "tags": [
-      "Profile",
-      "Experience",
-      "Selected work"
+      "B.Tech AIML",
+      "700+ Problems Solved",
+      "C / C++ / Python / Java",
+      "Competitive Programming"
     ],
-    "note": "A chapter in progress. This is temporary portfolio content; personal details and verified links will be added later.",
+    "note": "",
     "showReference": false,
     "pages": [
       {
         "id": "page-1",
-        "title": "Profile",
+        "title": "Profile & education",
         "sections": [
           {
-            "title": "Profile",
-            "text": "Add a short professional introduction, the role you’re pursuing, and the strengths you bring."
+            "title": "Yalamanchili Akhil",
+            "text": "Second-year B.Tech student in AIML (2024–2028) at Aditya University (CGPA: 8.29), based in Konaseema, Andhra Pradesh. Strong foundations in C, C++, Python, Java, OOP, STL, SQL, and Data Structures & Algorithms, alongside ongoing work with PyTorch, neural networks, and Rust basics.",
+            "detail": "Aditya University · B.Tech (2024–2028) · CGPA 8.29"
           }
         ]
       },
       {
         "id": "page-2",
-        "title": "Highlights",
+        "title": "Highlights & skills",
         "sections": [
           {
-            "title": "Highlights",
-            "text": "Include a few verified achievements, relevant skills, and your strongest project or experience."
+            "title": "Achievements & algorithms",
+            "text": "700+ problems solved across platforms: 2-Star on CodeChef (peak 1530, 310+ solved), 391 solved on LeetCode, and 250+ solved on Codeforces (peak 1193), plus ICPC Team Lead experience. Skilled in DP, DFS, BFS, Fenwick Tree (BIT), SQL, and Git/GitHub."
+          },
+          {
+            "title": "Early console projects",
+            "text": "Built a two-player console Tic Tac Toe game in C++ and a random name/roll-number selector in C, alongside this 3D portfolio and ongoing ML/game concepts."
           }
         ]
       },
@@ -1357,7 +1389,7 @@
         "sections": [
           {
             "title": "Résumé PDF",
-            "text": "A downloadable résumé can be linked here once the final PDF is available."
+            "text": "Full CV available on request via akhilyalamanchili77@gmail.com or through my GitHub at https://github.com/Akhilyalamanchili."
           }
         ]
       }
@@ -1372,14 +1404,15 @@
     "number": "12",
     "summary": "A new idea, an interesting opportunity, or just a hello. Every conversation starts somewhere.",
     "heading": "Good things start with hello.",
-    "lead": "Have an idea worth exploring? This is where we can begin a conversation.",
+    "lead": "Have an idea worth exploring? Reach out anytime by email, GitHub, or LinkedIn.",
     "sections": [],
     "tags": [
-      "Collaborate",
-      "Connect",
-      "Build something"
+      "Email",
+      "LinkedIn",
+      "GitHub",
+      "Collaborate"
     ],
-    "note": "A chapter in progress. This is temporary portfolio content; personal details and verified links will be added later.",
+    "note": "",
     "showReference": false,
     "pages": [
       {
@@ -1388,7 +1421,7 @@
         "sections": [
           {
             "title": "Email",
-            "text": "My contact email will be added here."
+            "text": "Reach me directly at akhilyalamanchili77@gmail.com."
           }
         ]
       },
@@ -1397,8 +1430,8 @@
         "title": "Find me elsewhere",
         "sections": [
           {
-            "title": "Find me elsewhere",
-            "text": "Verified LinkedIn and other social-profile links will live here."
+            "title": "LinkedIn & GitHub",
+            "text": "Connect on LinkedIn at https://www.linkedin.com/in/yalamanchili-akhil-562ba42a9/ or explore my code on GitHub at https://github.com/Akhilyalamanchili."
           }
         ]
       },
@@ -1408,7 +1441,8 @@
         "sections": [
           {
             "title": "Let’s talk about",
-            "text": "Thoughtful products, interesting technical challenges, creative collaborations, and things that make the web a little more delightful."
+            "text": "ML and neural network ideas, competitive programming, hackathons, game concepts, and technical collaborations.",
+            "detail": "ML & neural network ideas · Competitive programming · Hackathons & game concepts · Technical collaborations"
           }
         ]
       }

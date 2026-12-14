@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
-import { getBookPages, createBook, createPage, MAX_BOOKS, MAX_PAGES } from '../src/book-pages.js';
+import { getBookPages, createBook, createPage, parseRichTextSegments, MAX_BOOKS, MAX_PAGES } from '../src/book-pages.js';
 import { validateBooks } from '../src/book-schema.js';
 const original = JSON.parse(await readFile(new URL('../src/books.json', import.meta.url)));
 const ids = original.map(b => b.id);
@@ -47,4 +47,30 @@ test('book and page limits are enforced and duplicate book IDs rejected', () => 
   const pages = structuredClone(original);
   pages[2].pages = Array.from({ length: MAX_PAGES + 1 }, () => createPage());
   assert.ok(validateBooks(pages, ids));
+});
+test('profile URLs and email addresses are parsed into hyperlink segments without trailing punctuation', () => {
+  assert.deepEqual(
+    parseRichTextSegments('Connect on LinkedIn at https://www.linkedin.com/in/yalamanchili-akhil-562ba42a9/ or explore my code on GitHub at https://github.com/Akhilyalamanchili.'),
+    [
+      { type: 'text', text: 'Connect on LinkedIn at ' },
+      { type: 'link', text: 'https://www.linkedin.com/in/yalamanchili-akhil-562ba42a9/', href: 'https://www.linkedin.com/in/yalamanchili-akhil-562ba42a9/', external: true },
+      { type: 'text', text: ' or explore my code on GitHub at ' },
+      { type: 'link', text: 'https://github.com/Akhilyalamanchili', href: 'https://github.com/Akhilyalamanchili', external: true },
+      { type: 'text', text: '.' },
+    ],
+  );
+  assert.deepEqual(
+    parseRichTextSegments('github.com/Akhilyalamanchili'),
+    [
+      { type: 'link', text: 'github.com/Akhilyalamanchili', href: 'https://github.com/Akhilyalamanchili', external: true },
+    ],
+  );
+  assert.deepEqual(
+    parseRichTextSegments('Reach me directly at akhilyalamanchili77@gmail.com.'),
+    [
+      { type: 'text', text: 'Reach me directly at ' },
+      { type: 'link', text: 'akhilyalamanchili77@gmail.com', href: 'mailto:akhilyalamanchili77@gmail.com', external: false },
+      { type: 'text', text: '.' },
+    ],
+  );
 });

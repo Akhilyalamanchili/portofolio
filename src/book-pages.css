@@ -46,6 +46,19 @@
 }
 .page-bullets li::marker { color: #7b886e; }
 
+.book-inline-link {
+  color: #4f6743;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-thickness: 1px;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+.book-inline-link:hover { color: #36492d; text-decoration-thickness: 2px; }
+.book-inline-link:focus-visible { outline: 2px solid #80976e; outline-offset: 2px; border-radius: 2px; }
+[data-theme='dark'] .book-inline-link { color: #b7cea3; }
+[data-theme='dark'] .book-inline-link:hover { color: #d5e7c5; }
+
 .reading-preview .book-reading { --page-paper: #fcfaf2; }
 .reading-preview .book-page-controls { gap: 4px; }
 .reading-preview .book-page-controls button { padding: 6px; font-size: 9px; }
