@@ -22,7 +22,8 @@ const desktopToggle = document.getElementById('desktop-toggle');
 const curtainToggle = document.getElementById('curtain-toggle');
 let theme = document.documentElement.dataset.theme;
 let lampOn = true;
-let desktopOn = true;
+const desktop = document.getElementById('desktop');
+let zoom;
 let curtainsClosed = false;
 
 function applyTheme(nextTheme) {
@@ -45,11 +46,53 @@ lampToggle.addEventListener('click', () => {
   lampToggle.setAttribute('aria-pressed', String(lampOn));
   hidePreview();
 });
+function animateDesktop(opening) {
+  const start = getComputedStyle(desktop).transform;
+  zoom?.cancel();
+  if (reducedMotion.matches) return null;
+  const monitor = scene.desktopTransform(desktop.offsetWidth, desktop.offsetHeight);
+  return desktop.animate([
+    { transform: opening ? monitor : start },
+    { transform: opening ? 'none' : monitor },
+  ], { duration: opening ? 760 : 520, easing: 'cubic-bezier(.32, 0, .12, 1)' });
+}
+
 desktopToggle.addEventListener('click', () => {
-  desktopOn = !desktopOn;
-  scene?.setDesktop(desktopOn);
-  desktopToggle.setAttribute('aria-pressed', String(desktopOn));
   hidePreview();
+  scene.setDesktop(true);
+  desktop.prepend(scene.wallpaper);
+  desktop.showModal();
+  zoom = animateDesktop(true);
+});
+
+const desktopInput = document.getElementById('desktop-input');
+const desktopHistory = document.getElementById('desktop-history');
+document.getElementById('desktop-prompt').addEventListener('submit', event => {
+  event.preventDefault();
+  if (!desktopInput.value.trim()) return;
+  desktopHistory.append(element('div', `> ${desktopInput.value}`));
+  desktopHistory.scrollTop = desktopHistory.scrollHeight;
+  desktopInput.value = '';
+  desktopInput.placeholder = '';
+});
+
+function closeDesktop(powerOff = false) {
+  if (desktop.classList.contains('closing')) return;
+  desktop.classList.add('closing');
+  function finish() {
+    desktop.close();
+    desktop.classList.remove('closing');
+    if (powerOff) scene?.setDesktop(false);
+  }
+  zoom = animateDesktop(false);
+  if (zoom) zoom.onfinish = finish;
+  else finish();
+}
+document.getElementById('desktop-back').addEventListener('click', () => closeDesktop());
+document.getElementById('desktop-power').addEventListener('click', () => closeDesktop(true));
+desktop.addEventListener('cancel', event => {
+  event.preventDefault();
+  closeDesktop();
 });
 curtainToggle.addEventListener('click', () => {
   curtainsClosed = !curtainsClosed;
@@ -227,6 +270,8 @@ window.addEventListener('resize', hidePreview);
 document.getElementById('year').textContent = new Date().getFullYear();
 
 function showFallback() {
+  zoom?.cancel();
+  desktop.close();
   scene = undefined;
   lampToggle.hidden = true;
   desktopToggle.hidden = true;
@@ -246,7 +291,6 @@ try {
   }, showFallback);
   scene.setTheme(theme);
   scene.setLamp(lampOn);
-  scene.setDesktop(desktopOn);
 } catch (error) {
   console.warn('3D rendering is unavailable; using the accessible bookshelf.', error);
   showFallback();

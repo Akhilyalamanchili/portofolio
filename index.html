@@ -43,7 +43,7 @@
             <div class="room-loading" id="room-loading"><span class="loading-book"></span><p>Arranging the bookshelf…</p></div>
             <div id="book-targets" class="book-targets" aria-label="Portfolio books"></div>
             <button id="lamp-toggle" class="lamp-hit" type="button" aria-label="Desk lamp" aria-pressed="true" hidden></button>
-            <button id="desktop-toggle" class="desktop-hit" type="button" aria-label="Desktop monitor" aria-pressed="true" hidden></button>
+            <button id="desktop-toggle" class="desktop-hit" type="button" aria-label="Desktop monitor" aria-haspopup="dialog" aria-controls="desktop" hidden></button>
             <button id="curtain-toggle" class="curtain-toggle" type="button" aria-label="Window curtains" aria-pressed="false" hidden></button>
             <div id="book-preview" class="book-preview" role="status" aria-live="polite" hidden></div>
           </div>
@@ -54,6 +54,22 @@
       </main>
       <footer class="site-footer"><span>BUILT WITH CURIOSITY & A LITTLE CAFFEINE</span><span class="footer-middle">Make yourself at home.</span><span>© <span id="year">2026</span> AKHIL</span></footer>
     </div>
+    <dialog id="desktop" aria-label="Desktop">
+      <div class="desktop-controls">
+        <button id="desktop-back" type="button">← Back to room</button>
+        <button id="desktop-power" type="button" aria-label="Turn off monitor" title="Turn off monitor">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 2v10M6 5a9 9 0 1 0 12 0"/></svg>
+        </button>
+      </div>
+      <div class="desktop-terminal">
+        <div id="desktop-history" role="log" aria-label="Entered lines"></div>
+        <form id="desktop-prompt">
+          <label for="desktop-input">&gt;</label>
+          <input id="desktop-input" aria-label="Desktop prompt" placeholder="make something meaningful."
+            autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="enter" autofocus>
+        </form>
+      </div>
+    </dialog>
     <dialog id="reader" class="reader" aria-labelledby="reader-title">
       <button class="close-reader" aria-label="Close book">×</button>
       <div class="book-stage" aria-hidden="true">

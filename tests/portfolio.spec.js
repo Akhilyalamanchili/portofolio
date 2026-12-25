@@ -183,19 +183,47 @@ test('dark mode follows the system initially and remembers an explicit choice', 
   await expect(page.locator('.reader-pages')).toHaveCSS('background-color', 'rgb(37, 46, 39)');
 });
 
-test('the desktop monitor can be turned on and off', async ({ page }) => {
-  await page.emulateMedia({ colorScheme: 'light' });
+test('the desktop monitor zooms to the viewport and returns to the room', async ({ page }) => {
   await ready(page);
-  const desktop = page.getByRole('button', { name: 'Desktop monitor', exact: true });
-  const canvas = page.locator('.room-canvas');
-  await expect(desktop).toHaveAttribute('aria-pressed', 'true');
-  const screenOn = await canvas.screenshot();
-  await desktop.click();
-  await expect(desktop).toHaveAttribute('aria-pressed', 'false');
-  await expect.poll(async () => (await canvas.screenshot()).equals(screenOn), { timeout: 15_000 }).toBe(false);
-  await desktop.focus();
+  const monitor = page.getByRole('button', { name: 'Desktop monitor' });
+  const desktop = page.locator('#desktop');
+  await monitor.click();
+  await expect(desktop).toBeVisible();
+  await expect(desktop).toHaveCSS('transform', 'none');
+  const prompt = page.getByRole('textbox', { name: 'Desktop prompt' });
+  await expect(prompt).toBeFocused();
+  for (const line of ['Hello world!', '<b>plain text</b>']) {
+    await prompt.fill(line);
+    await prompt.press('Enter');
+    await expect(prompt).toHaveValue('');
+    await expect(prompt).toBeFocused();
+  }
+  await expect(page.getByRole('log').locator('div')).toHaveText(['> Hello world!', '> <b>plain text</b>']);
+  expect(await desktop.boundingBox()).toEqual({ x: 0, y: 0, ...page.viewportSize() });
+  await page.keyboard.press('Escape');
+  await expect(desktop).toBeHidden();
+  await expect(monitor).toBeFocused();
   await page.keyboard.press('Space');
-  await expect(desktop).toHaveAttribute('aria-pressed', 'true');
+  await page.getByRole('button', { name: 'Back to room' }).click();
+  await expect(desktop).toBeHidden();
+});
+
+test('the desktop monitor fits portrait screens and can still be powered off', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await ready(page);
+  const monitor = page.getByRole('button', { name: 'Desktop monitor' });
+  const canvas = page.locator('.room-canvas');
+  const screenOn = await canvas.screenshot();
+  await monitor.click();
+  const desktop = page.locator('#desktop');
+  expect(await desktop.boundingBox()).toEqual({ x: 0, y: 0, ...page.viewportSize() });
+  expect(await desktop.evaluate(el => el.getAnimations().length)).toBe(0);
+  await page.getByRole('button', { name: 'Turn off monitor' }).click();
+  await expect(desktop).toBeHidden();
+  await expect.poll(async () => (await canvas.screenshot()).equals(screenOn), { timeout: 15_000 }).toBe(false);
+  await monitor.click();
+  await expect(desktop).toBeVisible();
 });
 
 test('the lamp changes rendered lighting and works independently of the theme', async ({ page }) => {

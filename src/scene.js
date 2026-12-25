@@ -786,6 +786,7 @@ export function createRoom(container, books, onReady, onFailure) {
     }
   }
   // Monitor with a custom illustrated woodland wallpaper.
+  const wallpaper = document.createElement('canvas');
   const screenTex = canvasTexture(1536, 900, (ctx, w, h) => {
     ctx.scale(1.5, 1.5); w /= 1.5; h /= 1.5;
     const sky = ctx.createLinearGradient(0, 0, 0, h); sky.addColorStop(0, '#b8cdb6'); sky.addColorStop(1, '#445f53'); ctx.fillStyle = sky; ctx.fillRect(0, 0, w, h);
@@ -795,6 +796,11 @@ export function createRoom(container, books, onReady, onFailure) {
       ctx.beginPath(); ctx.moveTo(0, h); for (let x = 0; x <= w; x += 20) ctx.lineTo(x, h * (.5 + layer * .1) + Math.sin(x * .007 + layer * 2) * 55); ctx.lineTo(w, h); ctx.fill();
       for (let i = 0; i < 15; i++) { const x = random() * w, y = h * (.53 + layer * .1) + Math.sin(x * .007 + layer * 2) * 55, size = 45 + random() * 90; ctx.beginPath(); ctx.moveTo(x, y - size); ctx.lineTo(x - size * .23, y + 20); ctx.lineTo(x + size * .23, y + 20); ctx.fill(); }
     }
+    // Keep the caption separate in the expanded view so it survives portrait cropping.
+    wallpaper.width = ctx.canvas.width;
+    wallpaper.height = ctx.canvas.height;
+    wallpaper.getContext('2d').drawImage(ctx.canvas, 0, 0);
+    wallpaper.setAttribute('aria-hidden', 'true');
     ctx.fillStyle = '#ffffffdd'; ctx.font = '20px monospace'; ctx.fillText('make something meaningful.', 36, h - 40);
   });
   const desktopGroup = new THREE.Group(); room.add(desktopGroup);
@@ -809,7 +815,7 @@ export function createRoom(container, books, onReady, onFailure) {
   const screenOnColor = new THREE.Color('#ffffff');
   const screenOffColor = new THREE.Color('#101513');
   box(1.83, 1.12, .1, dark, -1.76, 2.5, .11, desktopGroup, .035);
-  box(1.69, .96, .014, screenMaterial, -1.76, 2.52, .17, desktopGroup);
+  const screen = box(1.69, .96, .014, screenMaterial, -1.76, 2.52, .17, desktopGroup);
   // Cool light from the display falls across the keyboard and desktop.
   // Place the emitter just in front of the glass so the monitor cannot block it.
   const monitorLight = new THREE.SpotLight('#b8e7df', .35, 4, Math.PI * .43, 1, 2);
@@ -1259,6 +1265,21 @@ export function createRoom(container, books, onReady, onFailure) {
       lampTarget = on ? 1 : 0;
       if (reducedMotion.matches) updateLamp(0);
       requestRender();
+    },
+    wallpaper,
+    desktopTransform(width, height) {
+      // Three projected corners define the screen plane under the orthographic camera.
+      const rect = renderer.domElement.getBoundingClientRect();
+      const { min, max } = new THREE.Box3().setFromObject(screen);
+      function project(x, y) {
+        const point = new THREE.Vector3(x, y, max.z).project(camera);
+        return new THREE.Vector2(rect.left + (1 + point.x) * rect.width / 2,
+          rect.top + (1 - point.y) * rect.height / 2);
+      }
+      const origin = project(min.x, max.y);
+      const across = project(max.x, max.y).sub(origin).divideScalar(width);
+      const down = project(min.x, min.y).sub(origin).divideScalar(height);
+      return `matrix(${across.x}, ${across.y}, ${down.x}, ${down.y}, ${origin.x}, ${origin.y})`;
     },
     setDesktop(on) {
       desktopTarget = on ? 1 : 0;
