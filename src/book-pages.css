@@ -56,15 +56,12 @@
 }
 .book-inline-link:hover { color: #36492d; text-decoration-thickness: 2px; }
 .book-inline-link:focus-visible { outline: 2px solid #80976e; outline-offset: 2px; border-radius: 2px; }
-[data-theme='dark'] .book-inline-link { color: #b7cea3; }
-[data-theme='dark'] .book-inline-link:hover { color: #d5e7c5; }
 
 .reading-preview .book-reading { --page-paper: #fcfaf2; }
 .reading-preview .book-page-controls { gap: 4px; }
 .reading-preview .book-page-controls button { padding: 6px; font-size: 9px; }
 .reading-preview .book-page-status { font-size: 9px; }
 .reading-preview .book-navigation { padding-top: 0; }
-[data-theme='dark'] .book-reading { --page-paper: #252e27; --page-ink: #e1e5d5; --page-line: #46503f; }
 @media (prefers-reduced-motion: reduce) {
   .book-page-body.is-turning { animation: none; }
 }

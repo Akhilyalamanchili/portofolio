@@ -37,6 +37,4 @@
 .reading-preview .coding-card-header { align-items: start; }
 .reading-preview .coding-card h4 { font-size: 12px; }
 .reading-preview .coding-icon { display: none; }
-[data-theme='dark'] .coding-dashboard { --coding-ink: #e1e5d5; --coding-muted: #a9b39e; --coding-paper: #293329; --coding-line: #46503f; }
-[data-theme='dark'] .coding-overview, [data-theme='dark'] .coding-icon { background: #354331; }
 @media (max-width: 500px) { .coding-card, .coding-overview { padding: 16px; } }

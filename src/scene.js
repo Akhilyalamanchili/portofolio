@@ -495,54 +495,55 @@ export function createRoom(container, books, onReady, onFailure) {
   }
   // Hardcover & notebook volumes with articulated hinges and fanned parchment leaves.
   const bookObjects = [];
+  const spineFont = "'DM Serif Display', Georgia, serif";
   const spineStyleById = {
     about: {
-      fontFamily: "'DM Serif Display', Georgia, serif", fontWeight: 400, textColor: '#f6ead2',
-      ruleColor: 'rgba(242, 217, 162, 0.78)', decoration: 'doubleRule', baseFontSize: 118, strokeWidth: 1.5,
+      textColor: '#241b14',
+      ruleColor: 'rgba(242, 217, 162, 0.78)', decoration: 'doubleRule', baseFontSize: 118,
     },
     frontend: {
-      fontFamily: "'DM Sans', Arial, sans-serif", fontWeight: 700, textColor: '#f5ebd6',
-      ruleColor: 'rgba(242, 232, 210, 0.72)', decoration: 'doubleRule', baseFontSize: 96,
+      textColor: '#241b14',
+      ruleColor: 'rgba(242, 232, 210, 0.72)', decoration: 'doubleRule', baseFontSize: 78,
     },
     backend: {
-      fontFamily: "'DM Serif Display', Georgia, serif", fontWeight: 400, textColor: '#2e241b',
-      ruleColor: 'rgba(53, 42, 32, 0.65)', decoration: 'flower', baseFontSize: 108, strokeWidth: 1.2,
+      textColor: '#2e241b',
+      ruleColor: 'rgba(53, 42, 32, 0.65)', decoration: 'flower', baseFontSize: 108,
     },
     projects: {
-      fontFamily: "'DM Sans', Arial, sans-serif", fontWeight: 700, textColor: '#f3e5c8',
+      textColor: '#241b14',
       ruleColor: 'rgba(232, 203, 146, 0.75)', decoration: 'doubleRule', baseFontSize: 102,
     },
     github: {
-      fontFamily: "'DM Sans', Arial, sans-serif", fontWeight: 700, textColor: '#f2f4f8',
+      textColor: '#241b14',
       ruleColor: 'rgba(238, 241, 245, 0.65)', decoration: 'gitBranch', baseFontSize: 108,
     },
     leetcode: {
-      fontFamily: "'DM Serif Display', Georgia, serif", fontWeight: 400, textColor: '#5c4b2a',
-      ruleColor: 'rgba(138, 118, 72, 0.85)', decoration: 'band', baseFontSize: 102, strokeWidth: 1.2, coverPatch: '#7d6b41',
+      textColor: '#5c4b2a',
+      ruleColor: 'rgba(138, 118, 72, 0.85)', decoration: 'band', baseFontSize: 102, coverPatch: '#7d6b41',
     },
     experience: {
-      fontFamily: "'DM Serif Display', Georgia, serif", fontWeight: 400, textColor: '#f5ebd4',
-      ruleColor: 'rgba(242, 232, 208, 0.72)', decoration: 'doubleRule', baseFontSize: 108, strokeWidth: 1.4,
+      textColor: '#241b14',
+      ruleColor: 'rgba(242, 232, 208, 0.72)', decoration: 'doubleRule', baseFontSize: 108,
     },
     education: {
-      fontFamily: "'DM Serif Display', Georgia, serif", fontWeight: 400, textColor: '#f6ebd4',
-      ruleColor: 'rgba(235, 206, 146, 0.78)', decoration: 'verticalAccent', baseFontSize: 114, strokeWidth: 1.4,
+      textColor: '#241b14',
+      ruleColor: 'rgba(235, 206, 146, 0.78)', decoration: 'verticalAccent', baseFontSize: 114,
     },
     tools: {
-      fontFamily: "'DM Sans', Arial, sans-serif", fontWeight: 700, textColor: '#eff4f1',
+      textColor: '#241b14',
       ruleColor: 'rgba(236, 241, 238, 0.7)', decoration: 'doubleRule', baseFontSize: 104,
     },
     notes: {
-      fontFamily: "'DM Sans', Arial, sans-serif", fontWeight: 700, textColor: '#4e3724',
+      textColor: '#4e3724',
       ruleColor: 'rgba(104, 71, 47, 0.75)', decoration: 'moleskine', baseFontSize: 102,
     },
     resume: {
-      fontFamily: "'DM Serif Display', Georgia, serif", fontWeight: 400, textColor: '#f2f4f7',
-      ruleColor: 'rgba(238, 240, 243, 0.65)', decoration: 'singleRule', baseFontSize: 104, strokeWidth: 1.3,
+      textColor: '#241b14',
+      ruleColor: 'rgba(238, 240, 243, 0.65)', decoration: 'singleRule', baseFontSize: 104,
     },
     contact: {
-      fontFamily: "'DM Serif Display', Georgia, serif", fontWeight: 400, textColor: '#26201c',
-      ruleColor: 'rgba(45, 38, 34, 0.25)', decoration: 'clean', baseFontSize: 106, strokeWidth: 1.3, tiltZ: .165,
+      textColor: '#26201c',
+      ruleColor: 'rgba(45, 38, 34, 0.25)', decoration: 'clean', baseFontSize: 106, tiltZ: .165,
     },
   };
   const pageTexture = canvasTexture(256, 1024, (ctx, w, h) => {
@@ -575,7 +576,7 @@ export function createRoom(container, books, onReady, onFailure) {
     books.slice(shelfPage * BOOKS_PER_SHELF, (shelfPage + 1) * BOOKS_PER_SHELF).forEach((book, index) => {
     const row = index < 6 ? 0 : 1, column = index % 6;
     const style = spineStyleById[book.id] || {
-      fontFamily: "'DM Sans', Arial, sans-serif", fontWeight: 600, textColor: '#f3e7cf',
+      textColor: '#241b14',
       ruleColor: 'rgba(243, 231, 207, 0.7)', decoration: 'doubleRule', baseFontSize: 82,
     };
     const widthsByRow = [
@@ -629,7 +630,7 @@ export function createRoom(container, books, onReady, onFailure) {
         ctx.strokeRect(18, 18, w - 36, h - 36);
       }
       ctx.fillStyle = style.textColor; ctx.textAlign = 'center';
-      ctx.font = `600 18px ${style.fontFamily}`;
+      ctx.font = `600 18px ${spineFont}`;
       const words = book.title.split(' ').slice(0, 3);
       words.forEach((word, idx) => ctx.fillText(word.slice(0, 14), w / 2, 110 + idx * 24));
     });
@@ -710,11 +711,11 @@ export function createRoom(container, books, onReady, onFailure) {
     pivot.add(spinePivot);
     const spine = box(width, height, .068, [coverEdge, coverEdge, coverEdge, coverEdge, spineMaterial, coverEdge], width / 2 - .018, 0, .02, spinePivot, .03);
     const titleOpts = {
-      fontFamily: style.fontFamily,
-      fontWeight: style.fontWeight,
+      fontFamily: spineFont,
+      fontWeight: 400,
       fillStyle: style.textColor,
-      strokeStyle: style.strokeWidth ? style.textColor : '',
-      lineWidth: style.strokeWidth || 0,
+      strokeStyle: style.textColor,
+      lineWidth: 1.3,
       baseFontSize: style.baseFontSize,
     };
     const titleW = Math.round(1536 * width / height), titleH = 1536;
@@ -733,9 +734,9 @@ export function createRoom(container, books, onReady, onFailure) {
     titleTexture.colorSpace = THREE.SRGBColorSpace;
     titleTexture.anisotropy = renderer.capabilities.getMaxAnisotropy();
     titleTexturesToRefresh.push(() => { drawTitle(); titleTexture.needsUpdate = true; });
-    // Keep printed names crisp and legible even with the room lights dimmed.
-    const titleLabel = new THREE.Mesh(new THREE.PlaneGeometry(width, height), new THREE.MeshBasicMaterial({
-      map: titleTexture, transparent: true, toneMapped: false, depthWrite: false,
+    // Matte ink follows the room lighting along with the cloth cover.
+    const titleLabel = new THREE.Mesh(new THREE.PlaneGeometry(width, height), mat('#ffffff', {
+      map: titleTexture, transparent: true, roughness: 1, depthWrite: false,
     }));
     titleLabel.position.set(width / 2 - .018, 0, .059);
     spinePivot.add(titleLabel);
@@ -765,16 +766,74 @@ export function createRoom(container, books, onReady, onFailure) {
     });
   }
   // Objects above the shelf are decorative only.
-  plant(.5, 4.2, -.83, .8, true);
-  plant(3.02, 4.2, -.85, .65);
+  // A pair of tapered clay pots with rolled rims and dense, low foliage.
+  const shelfClay = mat('#c56a43', { roughness: .92, bumpMap: grain, bumpScale: .006 });
+  const bloomGeometry = new THREE.SphereGeometry(1, 10, 7);
+  const bloomMaterial = mat('#ffffff', { roughness: .9 });
+  function shelfFlowers(x, z, lavender) {
+    const pot = new THREE.Group();
+    pot.position.set(x, 4.19, z);
+    room.add(pot);
+    contactShadow(0, .003, 0, .84, .84, .48, pot);
+    turned([[0, 0], [.19, 0], [.205, .015], [.273, .38], [.293, .387],
+      [.298, .435], [.29, .45], [.266, .45], [.257, .438], [.25, .38]],
+      shelfClay, 0, 0, 0, pot);
+    cylinder(.257, .25, .025, poinsettiaSoilMat, 0, .402, 0, pot);
+
+    // Batch the small leaves, petals and flower centers in one draw per pot.
+    const count = lavender ? 23 : 12;
+    const parts = new THREE.InstancedMesh(bloomGeometry, bloomMaterial, 70 + count * 6);
+    parts.castShadow = parts.receiveShadow = true;
+    pot.add(parts);
+    const piece = new THREE.Object3D();
+    let index = 0;
+    function place(color) {
+      piece.updateMatrix();
+      parts.setMatrixAt(index, piece.matrix);
+      parts.setColorAt(index++, new THREE.Color(color));
+    }
+    for (let i = 0; i < 70; i++) {
+      const angle = i * 2.4, r = .23 * Math.sqrt(i / 70);
+      piece.position.set(r * Math.cos(angle), .59 - .45 * r + .035 * Math.sin(i), r * Math.sin(angle));
+      piece.rotation.set(0, -angle, .3 + .65 * Math.cos(i), 'YXZ');
+      piece.scale.set(.115, .026, lavender ? .032 : .068);
+      place(['#527730', '#759a42', '#3e662c', '#91ad4e'][i % 4]);
+    }
+    const colors = lavender ? ['#ab90ed', '#d4baff', '#9770da'] : ['#ff82a4', '#ffbac7', '#ed527d'];
+    for (let i = 0; i < count; i++) {
+      const a = i * 2.4, r = .29 * Math.sqrt(i / count);
+      const dx = r * Math.cos(a), dz = r * Math.sin(a);
+      const y = (lavender ? .78 : .88) - r * .55 + .068 * Math.sin(i * 4);
+      tube([[dx * .52, .41, dz * .52], [dx * .8, .56, dz * .8], [dx, y, dz]], .006, stemMat, pot);
+      const size = lavender ? .034 : .058;
+      const head = new THREE.Object3D();
+      head.position.set(dx, y, dz);
+      head.rotation.set(-.65 + .42 * Math.sin(a), .38 + .7 * Math.cos(a), a);
+      for (let j = 0; j < 5; j++) {
+        const angle = j * Math.PI * 2 / 5;
+        piece.rotation.copy(head.rotation);
+        piece.rotateZ(angle);
+        piece.position.copy(head.position);
+        piece.translateY(size * .76);
+        piece.scale.set(size * .58, size * .85, size * .32);
+        place(colors[i % colors.length]);
+      }
+      piece.position.copy(head.position);
+      piece.translateZ(size * .26);
+      piece.scale.setScalar(size * .39);
+      place('#ffce66');
+    }
+  }
+  shelfFlowers(.48, -.67, false);
+  shelfFlowers(1.15, -.81, true);
   for (let i = 0; i < 3; i++) {
     const b = box(.83 + i * .07, .12, .65, mat(['#9f704e', '#435f59', '#c1ac83'][i]), 2.12, 4.25 + i * .13, -.77, room, .012); b.rotation.y = i % 2 ? -.06 : .04;
     box(.73 + i * .07, .065, .02, white, 2.12, 4.25 + i * .13, -.435);
   }
   turned([[0, 0], [.13, 0], [.16, .025], [.185, .09], [.2, .22], [.187, .34],
     [.15, .43], [.09, .49], [.075, .54], [.075, .65], [.07, .665], [.055, .665],
-    [.052, .64], [.052, .55]], ivory, 1.27, 4.195, -.83);
-  cylinder(.052, .052, .008, mat('#786f5f'), 1.27, 4.72, -.83);
+    [.052, .64], [.052, .55]], ivory, 3.02, 4.195, -.83);
+  cylinder(.052, .052, .008, mat('#786f5f'), 3.02, 4.72, -.83);
   // Desk and drawers, following the reference's timber desktop and dark cabinetry.
   box(3.55, .14, 1.68, wood, -1.78, 1.66, .67, room, .045);
   for (const x of [-3.12, -.47]) {
@@ -1259,7 +1318,7 @@ export function createRoom(container, books, onReady, onFailure) {
       renderer.shadowMap.needsUpdate = true;
       projectTargets(); requestRender();
     },
-    hover(id) { activeBook = id; requestRender(); },
+    hover(id) { if (activeBook !== id) { activeBook = id; requestRender(); } },
     setOpen(id) { openBookId = id; requestRender(); },
     setLamp(on) {
       lampTarget = on ? 1 : 0;
@@ -1282,6 +1341,7 @@ export function createRoom(container, books, onReady, onFailure) {
       return `matrix(${across.x}, ${across.y}, ${down.x}, ${down.y}, ${origin.x}, ${origin.y})`;
     },
     setDesktop(on) {
+      if (desktopTarget === Number(on)) return;
       desktopTarget = on ? 1 : 0;
       if (reducedMotion.matches) updateDesktop(0);
       requestRender();

@@ -48,7 +48,6 @@
             <div id="book-preview" class="book-preview" role="status" aria-live="polite" hidden></div>
           </div>
           <nav id="shelf-navigation" class="shelf-navigation" aria-label="Browse bookshelves" hidden><button type="button" id="previous-shelf" aria-label="Previous shelf">← Previous shelf</button><span id="shelf-status" role="status"></span><button type="button" id="next-shelf" aria-label="Next shelf">Next shelf →</button></nav>
-          <div class="mobile-collection" aria-label="Larger book covers for touch"><p class="collection-label">THE COLLECTION <span>Pick your next chapter</span></p><div id="mobile-books" class="mobile-books"></div></div>
           <div class="shelf-guide"><span class="guide-icon" aria-hidden="true">⌁</span><p><strong>A little curiosity goes a long way.</strong><span class="desktop-instructions">Hover to peek · Click to open a book</span><span class="touch-instructions">Tap a book to read its story</span></p><span class="guide-count">12 BOOKS<br>ENDLESS CURIOSITY</span></div>
         </section>
       </main>
@@ -62,10 +61,10 @@
         </button>
       </div>
       <div class="desktop-terminal">
-        <div id="desktop-history" role="log" aria-label="Entered lines"></div>
+        <div id="desktop-history" role="log" aria-label="Chat with Akhil’s bookshelf"></div>
         <form id="desktop-prompt">
           <label for="desktop-input">&gt;</label>
-          <input id="desktop-input" aria-label="Desktop prompt" placeholder="make something meaningful."
+          <input id="desktop-input" maxlength="1200" aria-label="Desktop prompt" placeholder="Ask me about Akhil…"
             autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="enter" autofocus>
         </form>
       </div>
@@ -84,7 +83,7 @@
             <div class="anim-cover-panel">
               <span class="anim-cover-volume" id="anim-cover-volume"></span>
               <h3 class="anim-cover-title" id="anim-cover-title"></h3>
-              <div class="anim-cover-crest"><span>✦</span></div>
+              <div class="anim-cover-crest"><img src="/src/cover-logo.png" alt="" draggable="false"></div>
               <span class="anim-cover-category" id="anim-cover-category"></span>
             </div>
             <div class="anim-cover-foreedge"></div>

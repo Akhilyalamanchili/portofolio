@@ -2,7 +2,8 @@ import './styles.css';
 import { books } from './content.js';
 import { createRoom } from './scene.js';
 import { mountBookPages } from './book-page-view.js';
-import { BOOKS_PER_SHELF } from './book-pages.js';
+import { createBookChat } from './book-chat.js';
+import { BOOKS_PER_SHELF, parseRichTextSegments } from './book-pages.js';
 
 const room = document.getElementById('room');
 const targets = document.getElementById('book-targets');
@@ -23,7 +24,7 @@ const curtainToggle = document.getElementById('curtain-toggle');
 let theme = document.documentElement.dataset.theme;
 let lampOn = true;
 const desktop = document.getElementById('desktop');
-let zoom;
+let zoom, wallpaperZoom;
 let curtainsClosed = false;
 
 function applyTheme(nextTheme) {
@@ -47,33 +48,91 @@ lampToggle.addEventListener('click', () => {
   hidePreview();
 });
 function animateDesktop(opening) {
-  const start = getComputedStyle(desktop).transform;
+  const wallpaper = scene.wallpaper;
+  const start = opening ? null : getComputedStyle(desktop).transform;
+  const crop = opening ? null : getComputedStyle(wallpaper).transform;
   zoom?.cancel();
+  wallpaperZoom?.cancel();
   if (reducedMotion.matches) return null;
+
   const monitor = scene.desktopTransform(desktop.offsetWidth, desktop.offsetHeight);
-  return desktop.animate([
-    { transform: opening ? monitor : start },
-    { transform: opening ? 'none' : monitor },
-  ], { duration: opening ? 760 : 520, easing: 'cubic-bezier(.32, 0, .12, 1)' });
+  // Undo object-fit: cover at monitor size, then ease into the viewport crop.
+  const ratio = (desktop.clientWidth / desktop.clientHeight) / (wallpaper.width / wallpaper.height);
+  const fullImage = `scale(${Math.min(1, ratio)}, ${Math.min(1, 1 / ratio)})`;
+  const timing = {
+    duration: opening ? 650 : 520,
+    easing: opening ? 'cubic-bezier(.22, .48, .25, 1)' : 'cubic-bezier(.32, 0, .12, 1)',
+    fill: opening ? 'backwards' : 'both',
+  };
+  wallpaperZoom = wallpaper.animate({
+    transform: opening ? [fullImage, 'none'] : [crop, fullImage],
+  }, timing);
+  return desktop.animate({
+    transform: opening ? [monitor, 'none'] : [start, monitor],
+  }, timing);
 }
 
 desktopToggle.addEventListener('click', () => {
   hidePreview();
   scene.setDesktop(true);
-  desktop.prepend(scene.wallpaper);
+  if (!scene.wallpaper.isConnected) desktop.prepend(scene.wallpaper);
   desktop.showModal();
   zoom = animateDesktop(true);
 });
 
+const askBooks = createBookChat();
 const desktopInput = document.getElementById('desktop-input');
 const desktopHistory = document.getElementById('desktop-history');
-document.getElementById('desktop-prompt').addEventListener('submit', event => {
+document.getElementById('desktop-prompt').addEventListener('submit', async event => {
   event.preventDefault();
-  if (!desktopInput.value.trim()) return;
-  desktopHistory.append(element('div', `> ${desktopInput.value}`));
+  const question = desktopInput.value.trim();
+  if (!question || desktopHistory.hasAttribute('aria-busy')) return;
+  const turn = element('article', '', 'chat-turn');
+  const answer = element('div', 'Thinking…', 'chat-answer pending');
+  turn.append(element('p', `> ${question}`, 'chat-question'), answer);
+  desktopHistory.append(turn);
   desktopHistory.scrollTop = desktopHistory.scrollHeight;
+  desktopHistory.setAttribute('aria-busy', 'true');
   desktopInput.value = '';
-  desktopInput.placeholder = '';
+  desktopInput.placeholder = 'Waiting for a reply…';
+  try {
+    const reply = await askBooks(question);
+    answer.replaceChildren();
+    let list;
+    for (const line of (reply.error || reply.answer).split(/\r?\n/)) {
+      if (!line.trim()) continue;
+      const bullet = line.match(/^\s*[•*-]\s+(.+)/);
+      if (bullet && !list) {
+        list = document.createElement('ul');
+        answer.append(list);
+      }
+      if (!bullet) list = null;
+      const row = document.createElement(bullet ? 'li' : 'p');
+      (list || answer).append(row);
+      for (const segment of parseRichTextSegments(bullet ? bullet[1] : line)) {
+        if (segment.type === 'text') row.append(segment.text);
+        else {
+          const link = element('a', segment.text);
+          link.href = segment.href;
+          if (segment.external) {
+            link.target = '_blank';
+            link.rel = 'noopener noreferrer';
+          }
+          row.append(link);
+        }
+      }
+    }
+    if (reply.sources?.length) turn.append(element('small', reply.sources.join(' · '), 'chat-source'));
+    if (reply.error && !desktopInput.value) desktopInput.value = question;
+  } catch {
+    answer.textContent = 'Chat couldn’t connect. Please try again.';
+    if (!desktopInput.value) desktopInput.value = question;
+  } finally {
+    answer.classList.remove('pending');
+    desktopHistory.removeAttribute('aria-busy');
+    desktopHistory.scrollTop = desktopHistory.scrollHeight;
+    desktopInput.placeholder = 'Ask another question…';
+  }
 });
 
 function closeDesktop(powerOff = false) {
@@ -205,17 +264,6 @@ for (const book of books) {
   button.addEventListener('blur', hidePreview);
   button.addEventListener('click', () => openBook(book, button));
   targets.append(button);
-
-  // Larger, book-shaped targets keep every chapter comfortable to tap on phones.
-  const mobileBook = element('button', '', 'mobile-book');
-  mobileBook.type = 'button';
-  mobileBook.style.setProperty('--book-color', book.color);
-  mobileBook.setAttribute('aria-label', `Read ${book.title}`);
-  mobileBook.setAttribute('aria-haspopup', 'dialog');
-  mobileBook.setAttribute('aria-controls', 'reader');
-  mobileBook.append(element('span', book.number, 'mobile-book-number'), element('span', book.title, 'mobile-book-title'), element('span', '✦', 'mobile-book-star'));
-  mobileBook.addEventListener('click', () => openBook(book, mobileBook));
-  document.getElementById('mobile-books').append(mobileBook);
 }
 let shelfPage = 0;
 function showShelf(page, control) {
@@ -224,7 +272,6 @@ function showShelf(page, control) {
   shelfPage = page; hidePreview();
   const start = page * BOOKS_PER_SHELF, end = Math.min(start + BOOKS_PER_SHELF, books.length);
   [...targets.children].forEach((button, index) => { button.hidden = index < start || index >= end; });
-  [...document.getElementById('mobile-books').children].forEach((button, index) => { button.hidden = index < start || index >= end; });
   document.getElementById('shelf-navigation').hidden = total <= 1;
   document.getElementById('shelf-status').textContent = `Shelf ${page + 1} of ${total} · Books ${start + 1}–${end}`;
   const previous = document.getElementById('previous-shelf'), next = document.getElementById('next-shelf');

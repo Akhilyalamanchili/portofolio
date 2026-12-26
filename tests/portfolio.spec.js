@@ -128,16 +128,18 @@ test('mobile supports touch opening, scrolling the full content, and dismissal',
   await expect(curtains).toHaveAttribute('aria-pressed', 'true');
   await curtains.tap();
   await expect(curtains).toHaveAttribute('aria-pressed', 'false');
+  await expect(page.locator('.mobile-collection')).toHaveCount(0);
   await page.getByRole('button', { name: 'Open Selected work', exact: true }).tap();
   await expect(page.locator('.reader-pages')).toBeHidden();
   await page.getByRole('button', { name: 'Open cover of Selected work', exact: true }).tap();
   await expect(page.locator('#reader-title')).toHaveText('Selected work');
   await page.getByRole('combobox', { name: 'Go to page' }).selectOption('3');
-  await page.locator('.sample-note').scrollIntoViewIfNeeded();
-  await expect(page.locator('.sample-note')).toBeVisible();
+  const highlight = page.locator('.reader-pages .page-bullets li').last();
+  await highlight.scrollIntoViewIfNeeded();
+  await expect(highlight).toBeInViewport();
   await page.getByRole('button', { name: 'Close book' }).tap();
   await expect(page.getByRole('dialog')).not.toBeVisible();
-  await page.getByRole('button', { name: 'Read Say hello', exact: true }).tap();
+  await page.getByRole('button', { name: 'Open Say hello', exact: true }).tap();
   await page.getByRole('button', { name: 'Open cover of Say hello', exact: true }).tap();
   await expect(page.locator('#reader-title')).toHaveText('Say hello');
   await page.getByRole('button', { name: 'Close book' }).tap();
@@ -180,7 +182,9 @@ test('dark mode follows the system initially and remembers an explicit choice', 
   await page.locator('#book-targets button').first().click();
   await page.locator('.open-cover').click();
   await expect(page.getByRole('dialog')).toBeVisible();
-  await expect(page.locator('.reader-pages')).toHaveCSS('background-color', 'rgb(37, 46, 39)');
+  for (const selector of ['.reader-cover', '.reader-pages', '.book-navigation select']) {
+    await expect(page.locator(selector).first()).toHaveCSS('background-color', 'rgb(251, 243, 223)');
+  }
 });
 
 test('the desktop monitor zooms to the viewport and returns to the room', async ({ page }) => {
@@ -190,16 +194,35 @@ test('the desktop monitor zooms to the viewport and returns to the room', async 
   await monitor.click();
   await expect(desktop).toBeVisible();
   await expect(desktop).toHaveCSS('transform', 'none');
+  const requests = [];
+  await page.route('**/api/chat', route => {
+    requests.push(route.request().postDataJSON());
+    return route.fulfill({ json: { answer: 'Education\n• Aditya University\n• Second item', sources: ['Education'] } });
+  });
   const prompt = page.getByRole('textbox', { name: 'Desktop prompt' });
   await expect(prompt).toBeFocused();
   for (const line of ['Hello world!', '<b>plain text</b>']) {
     await prompt.fill(line);
     await prompt.press('Enter');
+    await expect(page.getByRole('log')).not.toHaveAttribute('aria-busy', 'true');
     await expect(prompt).toHaveValue('');
     await expect(prompt).toBeFocused();
   }
-  await expect(page.getByRole('log').locator('div')).toHaveText(['> Hello world!', '> <b>plain text</b>']);
+  await expect(page.getByRole('log').locator('.chat-question')).toHaveText(['> Hello world!', '> <b>plain text</b>']);
   expect(await desktop.boundingBox()).toEqual({ x: 0, y: 0, ...page.viewportSize() });
+  await prompt.fill('Where does Akhil study?');
+  await prompt.press('Enter');
+  await expect(page.locator('.chat-answer').last()).toContainText('Aditya University');
+  await expect(page.locator('.chat-answer').last().locator('ul > li')).toHaveText(['Aditya University', 'Second item']);
+  await expect(page.locator('.chat-source').last()).toContainText('Education');
+  expect(requests[2].history).toHaveLength(2);
+  expect(requests[2].question).toBe('Where does Akhil study?');
+  await page.route('**/api/chat', route => route.fulfill({ status: 503, json: { error: 'Chat unavailable' } }));
+  await prompt.fill('Can I retry?');
+  await prompt.press('Enter');
+  await expect(page.locator('.chat-answer').last()).toHaveText('Chat unavailable');
+  await expect(prompt).toHaveValue('Can I retry?');
+  await expect(page.getByRole('log').locator('b')).toHaveCount(0);
   await page.keyboard.press('Escape');
   await expect(desktop).toBeHidden();
   await expect(monitor).toBeFocused();

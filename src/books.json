@@ -954,39 +954,76 @@
     "id": "projects",
     "title": "Selected work",
     "spine": "SELECTED WORK",
-    "category": "Made with curiosity",
+    "category": "Projects & concepts",
     "color": "#4b6d82",
     "number": "04",
-    "summary": "Experiments, ideas in motion, and projects from the workbench.",
-    "heading": "Small ideas. Real things.",
-    "lead": "Built work alongside upcoming concepts I'm planning to explore.",
+    "summary": "Traffic Simulation, Aikyaa campus navigation, and my 3D bookshelf portfolio.",
+    "heading": "Selected projects",
+    "lead": "I built Traffic Simulation, worked with my team on Aikyaa, and created this 3D portfolio. Three early concepts follow those projects.",
     "sections": [],
     "tags": [
+      "Traffic Simulation",
+      "Aikyaa",
       "3D Portfolio",
-      "Machine Learning",
-      "Game Concepts",
-      "Ideas in progress"
+      "Project concepts"
     ],
     "note": "",
     "showReference": true,
     "pages": [
       {
-        "id": "page-1",
-        "title": "01 — The bookshelf portfolio",
+        "id": "traffic-simulation",
+        "title": "01 — Traffic Simulation",
         "sections": [
           {
-            "title": "01 — The bookshelf portfolio",
-            "text": "This interactive 3D room turns a portfolio into a collection of books. Built with Three.js, procedural geometry, custom materials, and accessible HTML reading views.",
-            "detail": "Three.js · JavaScript · CSS · Live project"
+            "title": "Traffic signal control",
+            "text": "I built three traffic simulations in FlowSense to explore when a light should turn green. I tested fixed timers, rules that respond to queues and waiting times, and a controller trained with reinforcement learning.",
+            "detail": "Python · SUMO · Three.js"
+          },
+          {
+            "title": "Comparing the signals",
+            "text": "I sent the same traffic through three connected junctions in two side-by-side simulations. The split view shows how fixed and adaptive signals affect queue lengths and waiting times when a lane closes or rush hour begins.",
+            "detail": "Traffic simulation · Reinforcement learning · https://github.com/Akhilyalamanchili/Ignite_AI"
+          }
+        ]
+      },
+      {
+        "id": "aikyaa",
+        "title": "02 — Aikyaa",
+        "sections": [
+          {
+            "title": "From campus gate to classroom",
+            "text": "My team and I built Aikyaa Campus Connect for Aditya University. Visitors can search for a room, follow an outdoor route to the building, then select their starting point inside for floor-by-floor directions by stairs or lift.",
+            "detail": "15 buildings · 70 floors"
+          },
+          {
+            "title": "Beyond directions",
+            "text": "Students can ask the campus assistant where to find a lab or office, check bus routes, browse events and request attendance permission.",
+            "detail": "React · Node.js · Express · MongoDB · https://github.com/Akhilyalamanchili/AikyA_Campus-Connect"
+          }
+        ]
+      },
+      {
+        "id": "page-1",
+        "title": "03 — 3D Bookshelf Portfolio",
+        "sections": [
+          {
+            "title": "A room you can explore",
+            "text": "I built this room in Three.js and turned my projects, education and coding profiles into books. Visitors can pull a book from the shelf, drag a page to turn it, or change the lighting with the desk lamp and curtains.",
+            "detail": "Three.js · JavaScript · HTML and CSS"
+          },
+          {
+            "title": "Ask the bookshelf",
+            "text": "The desktop monitor opens a chatbot that answers questions about my work and cites the books it used. I built the reader and chatbot around the same collection, so editing a project updates both.",
+            "detail": "Keyboard and touch controls · Readable without WebGL · Chat with source citations · https://github.com/Akhilyalamanchili/portofolio"
           }
         ]
       },
       {
         "id": "page-2",
-        "title": "02 — ML drone stabilization",
+        "title": "04 — ML drone stabilization",
         "sections": [
           {
-            "title": "02 — ML drone stabilization",
+            "title": "04 — ML drone stabilization",
             "text": "An upcoming machine learning project focused on keeping a drone balanced in mid-air while wind forces hit it from all sides, using neural networks to learn real-time stabilization and control.",
             "detail": "Planned · Python · Neural Networks"
           }
@@ -994,10 +1031,10 @@
       },
       {
         "id": "page-3",
-        "title": "03 — Community spotlight game",
+        "title": "05 — Community spotlight game",
         "sections": [
           {
-            "title": "03 — Community spotlight game",
+            "title": "05 — Community spotlight game",
             "text": "An interactive social game concept for groups and communities: one person is selected in the spotlight, and everyone else shares their thoughts, ideas, and questions about them. Still in the early brainstorming stage.",
             "detail": "Concept · Interactive group game"
           }
@@ -1005,10 +1042,10 @@
       },
       {
         "id": "page-4",
-        "title": "04 — Private library & Q&A board",
+        "title": "06 — Private library & Q&A board",
         "sections": [
           {
-            "title": "04 — Private library & Q&A board",
+            "title": "06 — Private library & Q&A board",
             "text": "A community-only virtual library built for spaces like a classroom or a software company. Members fill the shelves with shared books, while a question board lets anyone post questions for others in that private space to answer and leave solutions.",
             "detail": "Concept · Community knowledge space"
           }
@@ -1023,31 +1060,80 @@
     "category": "Code in the open",
     "color": "#2f3744",
     "number": "05",
-    "summary": "Repositories, experiments, and the ongoing habit of building in public.",
-    "heading": "Behind every idea, a commit.",
-    "lead": "My GitHub profile and featured repositories—including this 3D portfolio and Torus AI.",
+    "summary": "Explore the code behind Traffic Simulation, Aikyaa, this 3D portfolio and Torus AI.",
+    "heading": "Inside my repositories",
+    "lead": "Each project has its own chapter with an explanation of how it works and a link to the code on GitHub.",
     "sections": [],
     "tags": [
-      "GitHub",
-      "3D Portfolio",
-      "Torus AI",
-      "Open source"
+      "Traffic Simulation",
+      "Aikyaa Campus Connect",
+      "3D Bookshelf Portfolio",
+      "Torus AI"
     ],
     "note": "",
     "showReference": false,
     "pages": [
       {
-        "id": "page-1",
-        "title": "Featured repositories",
+        "id": "traffic-simulation",
+        "title": "Traffic Simulation",
         "sections": [
           {
-            "title": "3D Portfolio",
-            "text": "This interactive 3D bookshelf portfolio—turning projects, coding profiles, and notes into a room of books built with Three.js, JavaScript, and HTML/CSS."
+            "title": "When should a light turn green?",
+            "text": "I built three simulations to test signal timing across three connected junctions. One follows a fixed schedule, one responds to queues and waiting times, and one learns from traffic through reinforcement learning.",
+            "detail": "Python · SUMO · Three.js"
           },
           {
-            "title": "Torus AI",
-            "text": "Featured AI/ML repository exploring intelligent systems and machine learning ideas.",
-            "detail": "github.com/Akhilyalamanchili"
+            "title": "A fair comparison",
+            "text": "I fed the same vehicle arrivals into the fixed and adaptive simulations. Close a lane in both views and you can compare how far the queues stretch and how long drivers wait.",
+            "detail": "Side-by-side playback · Queue lengths and waiting times · https://github.com/Akhilyalamanchili/Ignite_AI"
+          }
+        ]
+      },
+      {
+        "id": "aikyaa",
+        "title": "Aikyaa Campus Connect",
+        "sections": [
+          {
+            "title": "Finding a classroom",
+            "text": "My team and I built Aikyaa for Aditya University. A visitor can search for a room and follow the campus map to the right building. Inside, they choose a starting floor and location, then follow directions via stairs or lift.",
+            "detail": "15 buildings across 70 floors · React · Node.js and Express"
+          },
+          {
+            "title": "Campus services",
+            "text": "Students can ask the assistant where to find a lab or office and open directions from the answer. They can also check bus routes, browse events and request attendance permission.",
+            "detail": "MongoDB · Indoor and outdoor routing · https://github.com/Akhilyalamanchili/AikyA_Campus-Connect"
+          }
+        ]
+      },
+      {
+        "id": "portfolio",
+        "title": "3D Bookshelf Portfolio",
+        "sections": [
+          {
+            "title": "Exploring the room",
+            "text": "I built this room in Three.js. Each book opens a different part of my portfolio. Visitors can drag a page to turn it, switch on the lamp or draw the curtains. The HTML reader also works without WebGL.",
+            "detail": "Three.js · JavaScript · Keyboard and touch controls"
+          },
+          {
+            "title": "How the chatbot finds answers",
+            "text": "The desk monitor opens a chat about my work. The reader and chat API use the same book data, so updating a project also updates the information the assistant can cite.",
+            "detail": "Shared JSON content · Server-side chat API · https://github.com/Akhilyalamanchili/portofolio"
+          }
+        ]
+      },
+      {
+        "id": "torus-ai",
+        "title": "Torus AI",
+        "sections": [
+          {
+            "title": "From idea to project plan",
+            "text": "Torus AI takes a description of an app and uses web search to suggest a technology stack. A visual architecture diagram shows how the parts of the app fit together.",
+            "detail": "Technology recommendations · Architecture diagrams"
+          },
+          {
+            "title": "Planning the build",
+            "text": "The platform breaks the project into phases and generates a prompt for each one, so a developer can work through the plan one step at a time.",
+            "detail": "Phase-by-phase prompts · https://github.com/Akhilyalamanchili/TorusAi"
           }
         ]
       },
@@ -1289,50 +1375,77 @@
   },
   {
     "id": "notes",
-    "title": "Field notes",
-    "spine": "FIELD NOTES",
-    "category": "Ideas in the margins",
+    "title": "Tech Stack & Skills",
+    "spine": "TECH STACK & SKILLS",
+    "category": "Simulation, AI & web development",
     "color": "#eae2ce",
     "number": "10",
-    "summary": "Things I’m learning, questions I’m asking, and ideas worth keeping.",
-    "heading": "Notes from the process.",
-    "lead": "An informal place for ideas that are still taking shape.",
+    "summary": "My work with Godot, Three.js, machine learning, deep learning and full-stack web development.",
+    "heading": "What I build and how",
+    "lead": "I use Godot and Three.js to build interactive scenes, Python to train models, and JavaScript to bring my projects to the web.",
     "sections": [],
     "tags": [
-      "Learning journal",
-      "Design thoughts",
-      "Experiments"
+      "Godot",
+      "Three.js",
+      "Machine learning",
+      "Deep learning",
+      "Full-stack development"
     ],
-    "note": "A chapter in progress. This is temporary portfolio content; personal details and verified links will be added later.",
+    "note": "",
     "showReference": false,
     "pages": [
       {
         "id": "page-1",
-        "title": "On learning in public",
+        "title": "3D simulations with Godot",
         "sections": [
           {
-            "title": "On learning in public",
-            "text": "A space for short reflections about what I’m learning. Start with something useful, surprising, or difficult that happened while building."
+            "title": "Building a simulation",
+            "text": "I use Godot to build 3D simulations. I set up the scene, define how objects move and interact, then run it to see how changes in the starting conditions affect the result.",
+            "detail": "Godot · 3D scenes · Object movement and interaction"
           }
         ]
       },
       {
         "id": "page-2",
-        "title": "On thoughtful interfaces",
+        "title": "Three.js & WebGL",
         "sections": [
           {
-            "title": "On thoughtful interfaces",
-            "text": "A note about a small design decision and why it made an experience clearer or more enjoyable."
+            "title": "Building this room",
+            "text": "I used Three.js to create the bookshelf, books and furniture in this portfolio. The lamp changes the lighting, the curtains respond to input, and selecting a book opens an HTML reader that also works without WebGL.",
+            "detail": "Three.js · WebGL · Procedural geometry · Materials and lighting · JavaScript"
           }
         ]
       },
       {
         "id": "page-3",
-        "title": "Currently exploring",
+        "title": "Machine learning",
         "sections": [
           {
-            "title": "Currently exploring",
-            "text": "Replace this with the topics, tools, or questions currently on my desk."
+            "title": "Testing a model",
+            "text": "I prepare data in Python, train models and check how well they handle examples they haven’t seen. In my traffic simulation, I compared a reinforcement learning controller with fixed timers and adaptive rules using queue lengths and waiting times.",
+            "detail": "Python · NumPy · Jupyter Notebooks · Model evaluation · Reinforcement learning"
+          }
+        ]
+      },
+      {
+        "id": "page-4",
+        "title": "Deep learning",
+        "sections": [
+          {
+            "title": "Training a neural network",
+            "text": "I built a small network to learn XOR, a pattern where the output is 1 only when the two inputs differ. I wrote backpropagation in NumPy, then used PyTorch to calculate gradients automatically. Both versions let me trace how each update changes the predictions.",
+            "detail": "PyTorch · Tensors · Activation functions · Binary cross-entropy · Backpropagation · Gradient descent"
+          }
+        ]
+      },
+      {
+        "id": "page-5",
+        "title": "Full-stack development",
+        "sections": [
+          {
+            "title": "Connecting maps and campus data",
+            "text": "For Aikyaa, my team used React to build the campus interface, Node.js and Express to serve the API, and MongoDB to store campus records. Students can search for a room and follow directions across buildings and floors.",
+            "detail": "React · JavaScript · Node.js · Express · MongoDB · Git and GitHub"
           }
         ]
       }
