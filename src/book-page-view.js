@@ -176,6 +176,19 @@ export function mountBookPages(container, book, { initialPage = 0, onChange = ()
         block.append(el('h4', section.title), richEl('p', section.text));
         contentWrap.append(block);
       }
+      if (book.id === 'resume' && page.id === 'page-3') {
+        const file = 'Akhil_Yalamanchili_CV.pdf';
+        const view = el('a', 'View résumé (PDF)', 'book-inline-link');
+        view.href = import.meta.env.BASE_URL + file;
+        view.target = '_blank';
+        view.rel = 'noopener';
+        const download = el('a', 'Download CV', 'book-inline-link');
+        download.href = view.href;
+        download.download = file;
+        const actions = el('p', undefined, 'resume-actions');
+        actions.append(view, download);
+        contentWrap.append(actions);
+      }
       if (!page.sections?.length) {
         contentWrap.append(el('p', 'This page is waiting for its story.', 'empty-page'));
       }
