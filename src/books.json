@@ -1347,7 +1347,7 @@
     "number": "11",
     "summary": "Yalamanchili Akhil — B.Tech AIML student, competitive programmer, and problem solver.",
     "heading": "The story, at a glance.",
-    "lead": "Second-year B.Tech (AIML) student at Aditya University (2024–2028) with strong foundations in C, C++, Python, Java, and DSA.",
+    "lead": "B.Tech in AI and Machine Learning at Aditya University, 2024–2028. Explore my experience and projects or open the one-page PDF.",
     "sections": [],
     "tags": [
       "B.Tech AIML",
@@ -1364,8 +1364,8 @@
         "sections": [
           {
             "title": "Yalamanchili Akhil",
-            "text": "Second-year B.Tech student in AIML (2024–2028) at Aditya University (CGPA: 8.29), based in Konaseema, Andhra Pradesh. Strong foundations in C, C++, Python, Java, OOP, STL, SQL, and Data Structures & Algorithms, alongside ongoing work with PyTorch, neural networks, and Rust basics.",
-            "detail": "Aditya University · B.Tech (2024–2028) · CGPA 8.29"
+            "text": "I study Artificial Intelligence and Machine Learning at Aditya University (2024–2028). I build software with C++, Python, Java and JavaScript, from traffic simulations to interactive web applications.",
+            "detail": "Aditya University · B.Tech (2024–2028) · CGPA 8.30/10"
           }
         ]
       },
@@ -1375,11 +1375,11 @@
         "sections": [
           {
             "title": "Achievements & algorithms",
-            "text": "700+ problems solved across platforms: 2-Star on CodeChef (peak 1530, 310+ solved), 391 solved on LeetCode, and 250+ solved on Codeforces (peak 1193), plus ICPC Team Lead experience. Skilled in DP, DFS, BFS, Fenwick Tree (BIT), SQL, and Git/GitHub."
+            "text": "I’ve solved 700+ programming problems, including 400 on LeetCode. I reached a peak rating of 1530 on CodeChef and 1193 on Codeforces, and led an ICPC team that solved three problems in its first hour."
           },
           {
-            "title": "Early console projects",
-            "text": "Built a two-player console Tic Tac Toe game in C++ and a random name/roll-number selector in C, alongside this 3D portfolio and ongoing ML/game concepts."
+            "title": "Experience & projects",
+            "text": "As a Full Stack Development Intern at Technical Hub, I contributed to Torus AI. My projects include traffic signal simulation, Aikyaa campus navigation and this 3D bookshelf."
           }
         ]
       },
@@ -1389,7 +1389,7 @@
         "sections": [
           {
             "title": "Résumé PDF",
-            "text": "Full CV available on request via akhilyalamanchili77@gmail.com or through my GitHub at https://github.com/Akhilyalamanchili."
+            "text": "My one-page résumé covers my education, technical skills, internship, projects and competitive programming achievements."
           }
         ]
       }
