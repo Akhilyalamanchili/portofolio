@@ -369,14 +369,12 @@ function showFallback() {
   desktopToggle.hidden = true;
   curtainToggle.hidden = true;
   room.classList.add('fallback', 'is-ready');
-  document.getElementById('room-loading').hidden = true;
   if (!room.querySelector('.fallback-label')) room.append(element('p', 'Your collection, in a lighter view. Select any book to explore.', 'fallback-label'));
   hidePreview();
 }
 try {
   scene = createRoom(room, books, () => {
     room.classList.add('is-ready');
-    document.getElementById('room-loading').hidden = true;
     lampToggle.hidden = room.classList.contains('fallback');
     desktopToggle.hidden = room.classList.contains('fallback');
     curtainToggle.hidden = room.classList.contains('fallback');
