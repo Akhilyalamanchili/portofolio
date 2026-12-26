@@ -13,7 +13,7 @@ test('renders a real 3D room and each of the twelve books opens its own chapter'
   // The dedicated cover test checks animation; keep the full collection check fast.
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await ready(page);
-  await expect(page.locator('canvas')).toBeVisible();
+  await expect(page.locator('.room-canvas')).toBeVisible();
   const buttons = page.locator('#book-targets button');
   await expect(buttons).toHaveCount(12);
   for (let i = 0; i < 12; i++) {

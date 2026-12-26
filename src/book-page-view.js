@@ -86,12 +86,25 @@ function buildAchievementBullets(book, page) {
   return bullets;
 }
 
+// Draw without replacement so every three new books show all three emblems.
+const emblems = new Map();
+const remaining = [];
+export function applyBookEmblem(element, id) {
+  if (!emblems.has(id)) {
+    if (!remaining.length) remaining.push('wings', 'unicorn', 'roses');
+    const index = Math.floor(Math.random() * remaining.length);
+    emblems.set(id, remaining.splice(index, 1)[0]);
+  }
+  element.dataset.emblem = emblems.get(id);
+}
+
 export function mountBookPages(container, book, { initialPage = 0, onChange = () => {} } = {}) {
   const pages = getBookPages(book);
   const totalSpreads = pages.length + 1; // Spread 0 = Intro & Contents, Spreads 1..N = Left & Right content
   let index = clamp(initialPage, 0, totalSpreads - 1);
 
   const readerEl = container.closest('.reader');
+  if (readerEl) applyBookEmblem(readerEl, book.id);
   const readerPagesEl = container.closest('.reader-pages');
   const readerCoverEl = readerEl?.querySelector('.reader-cover');
   const useFullPageTurn = Boolean(readerEl && readerPagesEl && readerCoverEl);
@@ -141,7 +154,7 @@ export function mountBookPages(container, book, { initialPage = 0, onChange = ()
   function buildLeftPageNodes(spreadIndex, { includeIds = false } = {}) {
     if (spreadIndex === 0) {
       const edition = el('span', 'THE PERSONAL COLLECTION', 'cover-edition');
-      const symbol = el('span', '✳', 'cover-symbol');
+      const symbol = el('span', undefined, 'cover-symbol');
       symbol.setAttribute('aria-hidden', 'true');
       const mid = el('div', undefined, 'cover-intro-block');
       const cat = el('p', book.category, includeIds ? undefined : 'cover-category');

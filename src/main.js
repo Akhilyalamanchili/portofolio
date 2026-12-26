@@ -14,7 +14,7 @@ const closeButton = document.querySelector('.close-reader');
 const openCoverButton = document.querySelector('.open-cover');
 const readerPages = document.querySelector('.reader-pages');
 const readerCover = document.querySelector('.reader-cover');
-let scene, activeButton, openTimer, closeTimer;
+let scene, activeButton, flight;
 const canHover = window.matchMedia('(hover: hover)');
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 const themeToggle = document.getElementById('theme-toggle');
@@ -190,8 +190,7 @@ function hidePreview() {
   scene?.hover(null);
 }
 function openBook(book, button) {
-  clearTimeout(openTimer);
-  clearTimeout(closeTimer);
+  flight?.cancel();
   activeButton = button;
   hidePreview();
   scene?.setOpen(book.id);
@@ -216,39 +215,86 @@ function openBook(book, button) {
   readerPages.scrollTop = 0;
   document.body.style.overflow = 'hidden';
   openCoverButton.focus({ preventScroll: true });
+  if (!reducedMotion.matches) flyCover(false);
 }
+
+// The closed cover occupies the right half of the desktop spread, but all of a phone.
+function flyCover(returning) {
+  const shelf = activeButton.getBoundingClientRect();
+  const cover = openCoverButton.getBoundingClientRect();
+  const dx = shelf.x + shelf.width / 2 - cover.x - cover.width / 2;
+  const dy = shelf.y + shelf.height / 2 - cover.y - cover.height / 2;
+  const scale = Math.max(.06, shelf.height / cover.height);
+  const center = getComputedStyle(reader).transform;
+  const offset = center === 'none' ? '' : center;
+  const frames = [
+    { transform: `${offset} translate(${dx}px, ${dy}px) scale(${scale}) rotateY(68deg)`, opacity: 0 },
+    { transform: `${offset} translate(${dx * .32}px, ${dy * .32 - 16}px) scale(.72) rotateY(22deg)`, opacity: 1, offset: .67 },
+    { transform: center, opacity: 1 },
+  ];
+  flight = reader.animate(frames, {
+    duration: returning ? 340 : 470,
+    direction: returning ? 'reverse' : 'normal', easing: 'cubic-bezier(.25,.55,.25,1)',
+    fill: returning ? 'forwards' : 'none',
+  });
+  if (returning) flight.onfinish = () => reader.close();
+}
+
 function openCover() {
-  if (!reader.open || !reader.classList.contains('is-closed')) return;
+  if (!reader.open || !reader.classList.contains('is-closed') || reader.classList.contains('returning')) return;
+  flight?.cancel();
+  const width = reader.offsetWidth, height = reader.offsetHeight;
   reader.classList.remove('is-closed');
-  if (!reducedMotion.matches) {
-    void reader.offsetWidth;
-    reader.classList.add('is-opening');
-    openTimer = setTimeout(() => {
-      reader.classList.remove('is-opening');
-      readerPages.inert = readerCover.inert = false;
-    }, 1120);
-  } else {
+  const ready = () => {
+    if (reader.classList.contains('returning')) return;
+    reader.classList.remove('is-opening');
     readerPages.inert = readerCover.inert = false;
+  };
+  if (reducedMotion.matches) ready();
+  else {
+    reader.style.setProperty('--cover-x', width / reader.offsetWidth);
+    reader.style.setProperty('--cover-y', height / reader.offsetHeight);
+    reader.classList.add('is-opening');
+    afterSwing(ready);
   }
   closeButton.focus({ preventScroll: true });
 }
+function afterSwing(callback) {
+  const swing = reader.getAnimations().find(a => ['spread', 'mobile-spread'].includes(a.animationName));
+  if (swing) swing.finished.then(callback, () => {});
+  else callback();
+}
 openCoverButton.addEventListener('click', openCover);
 function closeBook() {
-  if (!reader.open) return;
-  if (reducedMotion.matches || reader.classList.contains('is-closed') || reader.classList.contains('is-closing')) {
-    clearTimeout(closeTimer);
-    reader.close();
+  if (!reader.open || reader.matches('.is-closing, .returning')) return;
+  if (reducedMotion.matches) return reader.close();
+  if (flight?.playState === 'running') {
+    reader.classList.add('returning');
+    flight.reverse();
+    flight.onfinish = () => reader.close();
     return;
   }
-  clearTimeout(openTimer);
-  reader.classList.remove('is-opening', 'is-turning-page', 'is-holding-page', 'is-settling', 'turn-next', 'turn-prev');
+  function returnToShelf() {
+    reader.classList.remove('is-opening', 'is-closing');
+    reader.classList.add('is-closed', 'returning');
+    scene?.setOpen(null);
+    flyCover(true);
+  }
+  if (reader.classList.contains('is-closed')) return returnToShelf();
+  readerPages.inert = readerCover.inert = true;
+  reader.classList.remove('is-turning-page', 'is-holding-page', 'is-settling', 'turn-next', 'turn-prev');
   reader.style.removeProperty('--turn-progress');
-  void reader.offsetWidth;
+  reader.scrollTop = 0;
+  if (reader.classList.contains('is-opening')) {
+    // Reverse in place, including leaves that are still waiting to turn.
+    const animations = reader.getAnimations({ subtree: true }).filter(a => a instanceof CSSAnimation);
+    reader.classList.add('returning');
+    for (const animation of animations) animation.reverse();
+    Promise.allSettled(animations.map(a => a.finished)).then(returnToShelf);
+    return;
+  }
   reader.classList.add('is-closing');
-  scene?.setOpen(null);
-  closeTimer = setTimeout(() => {
-    if (reader.open) reader.close();
-  }, 420);
+  afterSwing(returnToShelf);
 }
 for (const book of books) {
   const button = element('button', '', 'book-hit');
@@ -303,9 +349,8 @@ reader.addEventListener('click', event => {
   if (event.target === reader && (event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom)) closeBook();
 });
 reader.addEventListener('close', () => {
-  clearTimeout(openTimer);
-  clearTimeout(closeTimer);
-  reader.classList.remove('is-closed', 'is-opening', 'is-closing');
+  flight?.cancel();
+  reader.classList.remove('is-closed', 'is-opening', 'is-closing', 'returning');
   readerPages.inert = readerCover.inert = false;
   scene?.setOpen(null);
   document.body.style.overflow = '';
@@ -346,3 +391,16 @@ try {
 if (import.meta.hot) {
   import.meta.hot.on('books-updated', () => window.location.reload());
 }
+
+// Let visitors interact immediately, even during the staggered entrance.
+function skipEntrance() {
+  for (const animation of document.getElementById('app').getAnimations({ subtree: true })) {
+    if (['settle-type', 'settle-title', 'extend-rule', 'draw-arrow'].includes(animation.animationName)) {
+      animation.cancel();
+    }
+  }
+  window.removeEventListener('pointerdown', skipEntrance);
+  window.removeEventListener('keydown', skipEntrance);
+}
+window.addEventListener('pointerdown', skipEntrance);
+window.addEventListener('keydown', skipEntrance);

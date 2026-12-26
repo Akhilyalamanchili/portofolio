@@ -1,3 +1,4 @@
+import { assembleRoom } from './dust.js';
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
@@ -131,6 +132,7 @@ export function createRoom(container, books, onReady, onFailure) {
     mesh.rotation.x = -Math.PI / 2; mesh.position.set(x, y, z);
     parent.add(mesh); return mesh;
   }
+  const stages = new Map([[0, 0]]);
   // A cutaway room follows the window / desk / bookshelf arrangement of the supplied reference.
   box(7.5, .22, 4.65, darkWood, 0, -.12, .2, room, .035);
   const floorTexture = woodTexture.clone();
@@ -151,6 +153,7 @@ export function createRoom(container, books, onReady, onFailure) {
   box(.13, 5.15, 4.65, sageWall, -3.77, 2.55, .2);
   box(7.4, .14, .08, ivory, 0, .12, -1.96);
   box(.08, .14, 4.5, ivory, -3.67, .12, .2);
+  stages.set(room.children.length, 1);
   // Tall, luminous window with a softly painted outdoor view.
   const viewTexture = canvasTexture(1024, 1536, (ctx, w, h) => {
     ctx.scale(2, 2); w /= 2; h /= 2;
@@ -481,6 +484,7 @@ export function createRoom(container, books, onReady, onFailure) {
   box(2.8, .12, .52, wood, -1.95, 4.98, -1.68);
   owlPlanter(-2.8, 5.04, -1.64, .82, false);
   owlPlanter(-1.1, 5.04, -1.64, .85, true);
+  stages.set(room.children.length, 2);
   // Shelving: light framing, warm wood boards, two full rows of readable books.
   const shelfX = 1.72;
   for (const x of [.03, 3.4]) {
@@ -598,6 +602,7 @@ export function createRoom(container, books, onReady, onFailure) {
     const x = xOffsetsByRow[row][column];
     const base = row === 0 ? 2.84 : 1.55;
     group.position.set(x, base + height / 2 + (baseTiltZ ? .02 : 0), -.67);
+    stages.set(room.children.length, 4 + column + row);
     group.userData.baseX = x;
     group.userData.baseY = group.position.y;
     room.add(group);
@@ -765,6 +770,7 @@ export function createRoom(container, books, onReady, onFailure) {
       requestRender();
     });
   }
+  stages.set(room.children.length, 8);
   // Objects above the shelf are decorative only.
   // A pair of tapered clay pots with rolled rims and dense, low foliage.
   const shelfClay = mat('#c56a43', { roughness: .92, bumpMap: grain, bumpScale: .006 });
@@ -834,6 +840,7 @@ export function createRoom(container, books, onReady, onFailure) {
     [.15, .43], [.09, .49], [.075, .54], [.075, .65], [.07, .665], [.055, .665],
     [.052, .64], [.052, .55]], ivory, 3.02, 4.195, -.83);
   cylinder(.052, .052, .008, mat('#786f5f'), 3.02, 4.72, -.83);
+  stages.set(room.children.length, 3);
   // Desk and drawers, following the reference's timber desktop and dark cabinetry.
   box(3.55, .14, 1.68, wood, -1.78, 1.66, .67, room, .045);
   for (const x of [-3.12, -.47]) {
@@ -844,6 +851,7 @@ export function createRoom(container, books, onReady, onFailure) {
       box(.28, .035, .045, metal, x, .49 + i * .46, 1.415, room, .012);
     }
   }
+  stages.set(room.children.length, 5);
   // Monitor with a custom illustrated woodland wallpaper.
   const wallpaper = document.createElement('canvas');
   const screenTex = canvasTexture(1536, 900, (ctx, w, h) => {
@@ -902,6 +910,7 @@ export function createRoom(container, books, onReady, onFailure) {
   const mouse = sphere(.13, dark, -.94, 1.79, .98); mouse.scale.set(.6, .34, 1);
   poinsettiaPot(-.4, 1.74, .04, .54);
   poinsettiaPot(-3.15, 1.74, .13, .55);
+  stages.set(room.children.length, 6);
   // Warm articulated desk lamp.
   const lampGroup = new THREE.Group(); room.add(lampGroup);
   cylinder(.19, .2, .04, metal, -2.98, 1.75, .91, lampGroup);
@@ -982,6 +991,7 @@ export function createRoom(container, books, onReady, onFailure) {
   mugRim.rotation.x = Math.PI / 2; mugRim.position.set(-2.77, 1.952, 1.2); room.add(mugRim);
   box(.4, .045, .53, mat('#ab7459'), -.35, 1.77, 1.08, room, .008);
   const pencil = cylinder(.013, .013, .43, brass, -.33, 1.81, 1.08); pencil.rotation.z = Math.PI / 2; pencil.rotation.y = -.4;
+  stages.set(room.children.length, 1);
   // Framed botanical print on the side wall.
   const artTexture = canvasTexture(900, 1260, (ctx, w, h) => {
     ctx.scale(3, 3); w /= 3; h /= 3;
@@ -992,6 +1002,7 @@ export function createRoom(container, books, onReady, onFailure) {
   const frame = new THREE.Group(); frame.position.set(-3.66, 3.18, .48); frame.rotation.y = Math.PI / 2; room.add(frame);
   box(1.02, 1.4, .07, darkWood, 0, 0, 0, frame);
   box(.89, 1.27, .012, mat('#ffffff', { map: artTexture }), 0, 0, .045, frame);
+  stages.set(room.children.length, 4);
   // Small floor plant and woven rug anchor the open edge of the room.
   plant(2.9, .05, 1.75, 1.25);
   const rugMaterial = mat('#c1b393', { bumpMap: fabric, bumpScale: .025, roughness: 1 });
@@ -1001,6 +1012,7 @@ export function createRoom(container, books, onReady, onFailure) {
   for (let i = 0; i < 44; i++) for (const z of [.97, 2.43]) {
     box(.013, .012, .12, rugThread, -1.82 + i * .066, .055, z, room, .004);
   }
+  stages.set(room.children.length, 7);
   // TTRacing-style red gaming chair with Luffy X-scar backrest, pillows, armrests, and 5-star caster base.
   contactShadow(-1.6, .073, 2.05, 1.45, 1.25, .48);
   const chairGroup = new THREE.Group();
@@ -1207,6 +1219,7 @@ export function createRoom(container, books, onReady, onFailure) {
     Object.assign(curtainHit.style, { left: `${(curtainControl.x + 1) * w / 2}px`, top: `${(1 - curtainControl.y) * h / 2}px` });
   }
   bookObjects.forEach(o => o.group.userData.baseY = o.baseY);
+  let firstFrame = true;
   function render(time = 0) {
     const delta = Math.min(Math.max((time - previousFrameTime) / 1000, 0), .1);
     previousFrameTime = time;
@@ -1269,6 +1282,10 @@ export function createRoom(container, books, onReady, onFailure) {
       lastShadowUpdate = time;
     }
     renderer.render(scene, camera);
+    if (firstFrame) {
+      firstFrame = false;
+      if (!reducedMotion.matches) assembleRoom(renderer, scene, camera, room, stages);
+    }
     // Static lighting changes reuse shadow maps; stop drawing once motion settles.
     if ((booksMoving || lampLevel !== lampTarget || desktopLevel !== desktopTarget || curtainLevel !== curtainTarget) && !document.hidden) frameId = requestAnimationFrame(render);
     else frameId = null;

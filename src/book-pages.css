@@ -67,3 +67,17 @@
 }
 @media (max-width: 700px) { .book-navigation select { font-size: 16px; } .book-page-controls button { min-height: 42px; } }
 .resume-actions { display: flex; flex-wrap: wrap; gap: 1em; align-items: center; }
+
+/* Each panel of the supplied artwork sits inside the existing gold ring. */
+[data-emblem="wings"] { --emblem-x: 1%; --emblem-ink: #184676; }
+[data-emblem="unicorn"] { --emblem-x: 51%; --emblem-ink: #105e47; }
+[data-emblem="roses"] { --emblem-x: 100%; --emblem-ink: #8d2046; }
+[data-emblem] .cover-symbol {
+  background: var(--emblem-ink) url('./book-emblems.png') var(--emblem-x) 50% / 314% 154% no-repeat;
+}
+[data-emblem="roses"] .cover-symbol { background-size: 343% 154%; }
+.reader[data-emblem] :is(.cover-intro-block h2, .cover-heading, #reader-category, .cover-category, .cover-edition, #reader-volume, .cover-volume-line) {
+  color: var(--emblem-ink);
+}
+.reader[data-emblem] :is(#reader-volume, .cover-volume-line)::after { background: var(--emblem-ink); }
+.cover-preview[data-emblem] { background: #fbf3df; color: var(--emblem-ink); }

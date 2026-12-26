@@ -1,6 +1,6 @@
 import './admin.css';
 import { validateBooks } from './book-schema.js';
-import { mountBookPages } from './book-page-view.js';
+import { applyBookEmblem, mountBookPages } from './book-page-view.js';
 import { getBookPages, createPage, createBook, MAX_BOOKS, MAX_PAGES } from './book-pages.js';
 import { mountImporter } from './profile-importer.js';
 
@@ -33,7 +33,7 @@ document.body.innerHTML = `
           <fieldset><legend>04 <span>Finishing touches</span></legend><div class="field-grid"><label class="full">Tags<input name="tags" placeholder="Design, JavaScript, Learning"><span class="field-hint">Separate tags with commas.</span></label><label class="full">Closing note<textarea name="note" rows="3" maxlength="20000"></textarea><span class="field-hint">Clear this to remove the temporary-content note.</span></label><label class="checkbox-label full"><input name="showReference" type="checkbox"> Include the original room inspiration image</label></div></fieldset>
         </form>
       </div>
-      <aside class="preview-panel"><div class="panel-heading"><h2>Reader preview</h2><span>LIVE</span></div><div id="cover-preview" class="cover-preview"><span>THE PERSONAL COLLECTION</span><span class="cover-star" aria-hidden="true">✳</span><p id="preview-category"></p><h3 id="preview-title"></h3><span id="preview-volume"></span></div><div id="reading-preview" class="reading-preview"></div><p class="preview-caption">Your words, as they’ll appear inside the book.</p></aside>
+      <aside class="preview-panel"><div class="panel-heading"><h2>Reader preview</h2><span>LIVE</span></div><div id="cover-preview" class="cover-preview"><span>THE PERSONAL COLLECTION</span><span class="cover-symbol" aria-hidden="true"></span><p id="preview-category"></p><h3 id="preview-title"></h3><span id="preview-volume"></span></div><div id="reading-preview" class="reading-preview"></div><p class="preview-caption">Your words, as they’ll appear inside the book.</p></aside>
     </div>
     <footer class="admin-footer"><span>A PERSONAL COLLECTION · MADE WITH CARE</span><span>Every chapter starts with curiosity.</span></footer>
   </main>
@@ -98,7 +98,7 @@ function renderPreview() {
   const book = current();
   $('#editing-title').textContent = book.title || 'Untitled book';
   $('#editing-volume').textContent = `EDITING VOLUME ${book.number}`;
-  $('#cover-preview').style.backgroundColor = book.color;
+  applyBookEmblem($('#cover-preview'), book.id);
   $('#preview-category').textContent = book.category;
   $('#preview-title').textContent = book.title;
   $('#preview-volume').textContent = `AKHIL / VOLUME ${book.number}`;
